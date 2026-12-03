@@ -5,7 +5,13 @@ const $ = (s, r = document) => r.querySelector(s);
 const main = $('#contenu');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ico = (n, cls = '') => `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="${cls}"><g class="ic">${I[n] || I.cible}</g></svg>`;
-const salle = id => M.salles.find(s => s.id === id);
+const salle = id => M.salles.find(s => s.id === id) || (M.collections || []).find(s => s.id === id);
+const estSalle = id => M.salles.some(s => s.id === id);
+const nomLieu = s => (estSalle(s.id) ? 'Salle ' : '') + s.nom;
+/* Souvenirs du futur : œuvres déjà ouvertes (gardées dans ce navigateur) */
+let vus = new Set();
+try { vus = new Set(JSON.parse(localStorage.getItem('musee-vus') || '[]')); } catch (e) {}
+const voir = id => { if (vus.has(id)) return; vus.add(id); try { localStorage.setItem('musee-vus', JSON.stringify([...vus])); } catch (e) {} };
 const cvar = id => `--c:var(--${id})`;
 const parSalle = id => M.oeuvres.filter(o => o.salle === id).sort((a, b) => a.annee - b.annee);
 const tous = () => [...M.oeuvres].sort((a, b) => a.annee - b.annee);
@@ -103,14 +109,15 @@ function pageHall() {
     barres.push(`<i class="${a > 2026 ? 'f' : ''}" style="height:${k ? 25 + k * 30 : 6}%"></i>`);
   }
   const nbSources = M.oeuvres.reduce((a, o) => a + o.sources.length, 0);
-  const et = ETAPES(), act = et.find(e => e.id === salleActive) || et[0];
+  const et = ETAPES(), act = et.find(e => e.id === salleActive) || et[0], sauves = M.futur.filter(o => vus.has(o.id)).length;
   const chiffre = (v, l) => `<div class="revele"><dt>${l}</dt><dd>${v}</dd></div>`;
   return {
     titre: 'Hall',
     html: `<section class="hero"><div class="wrap">
-      <p class="surtitre">Nuit de l'Info 2026</p>
+      <p class="surtitre">Nuit de l'Info 2026 · 20<sup>e</sup> édition</p>
       <h1 tabindex="-1">Musée des réussites <span>de l'Humanité.</span></h1>
-      <p class="hero-sous">Vingt ans de progrès réels, de 2006 à 2026, chacun avec sa source. Puis vingt ans de réussites imaginées, jusqu'en 2046.</p>
+      <p class="hero-sous">Une obscure IA t'a projeté en 2046. Tu en es revenu avec des souvenirs du futur, qui s'effacent déjà. Les voici : vingt ans de progrès réels, de 2006 à 2026, chacun avec sa source. Puis vingt ans de réussites imaginées, jusqu'en 2046.</p>
+      <p class="souvenirs"><a href="#futur"><span class="jauge" aria-hidden="true"><i style="width:${Math.round(sauves / M.futur.length * 100)}%"></i></span>Souvenirs du futur sauvés : ${sauves} sur ${M.futur.length}<span aria-hidden="true"> ›</span></a></p>
       <div class="btns hero-btns"><a class="btn btn-plein" href="#musee-3d">${ico('reseau')}Entrer dans le musée en 3D</a><a class="btn" href="#visite-1">${ico('ondes')}Visite guidée à voix haute</a><a class="lien" href="#frise">Voir la frise <span aria-hidden="true">›</span></a></div>
       <dl class="chiffres">${chiffre(M.oeuvres.length, 'œuvres réelles')}${chiffre(nbSources, 'sources officielles')}${chiffre(M.futur.length, 'œuvres imaginées')}${chiffre(M.visite.length, 'étapes de visite guidée')}</dl>
     </div></section>
@@ -128,6 +135,14 @@ function pageHall() {
           <p class="vs-num">${esc(e.num)}</p><h3>${esc(e.nom)}</h3><p>${esc(e.intro)}</p>
           <ul class="vs-titres">${e.os.slice(0, 3).map(o => `<li><span>${esc(o.annee)}</span>${esc(o.titre)}</li>`).join('')}</ul>
           <a class="lien" href="${e.lien}">${e.entrer} <span aria-hidden="true">›</span></a></article>`).join('')}</div>
+      </div>
+    </div></section>
+
+    <section class="section-expos"><div class="wrap">
+      <div class="section-tete revele"><p class="surtitre">Collections et expositions</p><h2>Ce qu'on n'attendait pas.</h2><p>Une collection permanente d'objets insolites, et une exposition qui ne dure qu'une nuit.</p></div>
+      <div class="expos">
+        <a class="expo revele" href="#salle-insolite" style="${cvar('insolite')}">${ico('ruban')}<span class="surtitre">Collection permanente</span><strong>Collection insolite</strong><span>${parSalle('insolite').length} réussites inattendues : ruban adhésif, jeu vidéo, steak de laboratoire, hélicoptère martien.</span></a>
+        <a class="expo expo-eph revele" href="#ephemere" style="${cvar('insolite')}">${ico('cible')}<span class="surtitre">Exposition éphémère</span><strong>Vingt Nuits de l'Info</strong><span>De 2007 à 2026. Ferme au lever du soleil.</span></a>
       </div>
     </div></section>
 
@@ -198,35 +213,36 @@ function revelations() {
 }
 
 function cartel(o, fiction) {
-  const c = fiction ? 'futur' : o.salle;
-  return `<li><article class="cartel" style="${cvar(c)}">
+  const c = fiction ? 'futur' : o.salle, efface = fiction && !vus.has(o.id);
+  return `<li><article class="cartel${efface ? ' efface' : ''}" style="${cvar(c)}">
     <div class="cartel-oeuvre" data-ic="${o.icone}">${ico(o.icone)}${fiction ? '<span class="badge-fiction">Fiction</span>' : ''}</div>
     <div class="cartel-corps"><span class="date">${esc(o.date || o.annee)}</span>
     <h3><a href="#oeuvre-${o.id}">${esc(o.titre)}</a></h3>
-    <p>${esc(premiere(txt(o)))}</p></div></article></li>`;
+    <p>${esc(premiere(txt(o)))}</p>${efface ? `<p class="efface-note">${ico('ondes')}Souvenir qui s'efface : ouvre-le pour le sauver.</p>` : ''}</div></article></li>`;
 }
 const premiere = t => { const m = t.match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : t; };
 
 function pageSalle(id) {
   const s = salle(id); if (!s) return null;
   const os = parSalle(id);
-  const i = M.salles.indexOf(s), prec = M.salles[i - 1], suiv = M.salles[i + 1];
-  textesALire['salle'] = `Salle ${s.nom}. ${s.intro} ` + os.map(o => `${o.date}. ${o.titre}.`).join(' ');
+  const col = !estSalle(id), i = M.salles.indexOf(s), prec = col ? null : M.salles[i - 1], suiv = col ? null : M.salles[i + 1];
+  textesALire['salle'] = `${nomLieu(s)}. ${s.intro} ` + os.map(o => `${o.date}. ${o.titre}.`).join(' ');
   return {
-    titre: 'Salle ' + s.nom,
+    titre: nomLieu(s),
     html: `<div class="salle-tete" style="${cvar(id)}"><div class="wrap">${ico(s.icone)}
-      <div><p class="fil"><a href="#hall">Hall</a> / Salle ${i + 1}</p><h1 tabindex="-1">${esc(s.nom)}</h1><p>${esc(s.intro)}</p>
+      <div><p class="fil"><a href="#hall">Hall</a> / ${col ? 'Collection' : 'Salle ' + (i + 1)}</p><h1 tabindex="-1">${esc(s.nom)}</h1><p>${esc(s.intro)}</p>
       <div class="btns" style="margin-top:1rem">${boutonLire('salle')}</div></div></div></div>
       <div class="wrap"><ul class="cartels" style="${cvar(id)}">${os.map(o => cartel(o)).join('')}</ul>
       <div class="suite" style="margin:0 0 3rem">
         ${prec ? `<a class="btn" href="#salle-${prec.id}">← Salle ${esc(prec.nom)}</a>` : '<a class="btn" href="#hall">← Hall</a>'}
-        ${suiv ? `<a class="btn" href="#salle-${suiv.id}">Salle ${esc(suiv.nom)} →</a>` : '<a class="btn" href="#futur">Aile du futur →</a>'}
+        ${suiv ? `<a class="btn" href="#salle-${suiv.id}">Salle ${esc(suiv.nom)} →</a>` : col ? '<a class="btn" href="#ephemere">Exposition éphémère →</a>' : '<a class="btn" href="#futur">Aile du futur →</a>'}
       </div></div>`
   };
 }
 
 function pageOeuvre(id) {
   const o = trouve(id); if (!o) return null;
+  voir(o.id);
   const fiction = !o.salle, s = fiction ? null : salle(o.salle);
   const liste = fiction ? M.futur : parSalle(o.salle);
   const i = liste.indexOf(o), prec = liste[i - 1], suiv = liste[i + 1];
@@ -244,7 +260,7 @@ function pageOeuvre(id) {
         </div></div>
       <div class="oeuvre-texte">
         ${depuis3D ? '<p><a class="btn btn-plein" href="#musee-3d">← Retour au musée en 3D</a></p>' : ''}
-        <p class="fil"><a href="#hall">Hall</a> / ${fiction ? '<a href="#futur">Aile du futur</a>' : `<a href="#salle-${s.id}">Salle ${esc(s.nom)}</a>`}</p>
+        <p class="fil"><a href="#hall">Hall</a> / ${fiction ? '<a href="#futur">Aile du futur</a>' : `<a href="#salle-${s.id}">${esc(nomLieu(s))}</a>`}</p>
         <div class="meta"><span class="pastille">${esc(o.date || o.annee)}</span>${fiction ? '<span class="pastille">Fiction, œuvre imaginée</span>' : ''}</div>
         <h1 tabindex="-1">${esc(o.titre)}</h1>
         <p class="texte">${esc(txt(o))}</p>
@@ -253,7 +269,7 @@ function pageOeuvre(id) {
         `<div class="sources"><h2>Sources</h2><ul>${o.sources.map(x => `<li><a href="${esc(x.url)}" rel="noopener" target="_blank">${esc(x.nom)}<span class="sr"> (nouvel onglet)</span></a></li>`).join('')}</ul></div>`}
         <div class="suite">
           ${prec ? `<a class="btn" href="#oeuvre-${prec.id}">← ${esc(prec.titre)}</a>` : '<span></span>'}
-          ${suiv ? `<a class="btn" href="#oeuvre-${suiv.id}">${esc(suiv.titre)} →</a>` : `<a class="btn" href="${fiction ? '#frise' : '#salle-' + o.salle}">Retour ${fiction ? 'à la frise' : 'à la salle'}</a>`}
+          ${suiv ? `<a class="btn" href="#oeuvre-${suiv.id}">${esc(suiv.titre)} →</a>` : `<a class="btn" href="${fiction ? '#frise' : '#salle-' + o.salle}">Retour ${fiction ? 'à la frise' : estSalle(o.salle) ? 'à la salle' : 'à la collection'}</a>`}
         </div>
       </div></div></div>`
   };
@@ -275,7 +291,7 @@ function pageFrise() {
     if (o.fiction && !seuil) { seuil = true; h = `<li class="seuil">Aujourd'hui, 2026. Après cette ligne, tout est imaginé.</li>`; }
     const c = o.fiction ? 'futur' : o.salle;
     return h + `<li class="${o.fiction ? 'fic' : ''}" style="${cvar(c)}"><span class="annee">${o.annee}</span>
-      <a href="#oeuvre-${o.id}"><strong>${esc(o.titre)}</strong><span>${o.fiction ? 'Fiction' : 'Salle ' + esc(salle(o.salle).nom)}</span></a></li>`;
+      <a href="#oeuvre-${o.id}"><strong>${esc(o.titre)}</strong><span>${o.fiction ? 'Fiction' : esc(nomLieu(salle(o.salle)))}</span></a></li>`;
   }).join('');
   const f = (v, l, c) => `<button type="button" data-filtre="${v}" aria-pressed="${filtre === v}" ${c ? `style="${cvar(c)}"` : ''}>${l}</button>`;
   return {
@@ -283,7 +299,7 @@ function pageFrise() {
     html: `<div class="wrap"><div class="frise-tete"><h1 tabindex="-1">La grande frise, 2006 à 2046</h1>
       <p>Chaque trait est une œuvre. À gauche du trait pointillé, le réel. À droite, la zone rayée : la fiction.</p></div>
       <div class="echelle" aria-hidden="true"><span class="zone-f" style="left:${pct(2026.5)}%"></span>${pts}<span class="auj" style="left:${pct(2026.5)}%"><span>Aujourd'hui</span></span>${ans}</div>
-      <div class="filtres" role="group" aria-label="Filtrer la frise">${f('tout', 'Tout')}${M.salles.map(s => f(s.id, esc(s.nom), s.id)).join('')}${f('futur', 'Fiction', 'futur')}</div>
+      <div class="filtres" role="group" aria-label="Filtrer la frise">${f('tout', 'Tout')}${[...M.salles, ...(M.collections || [])].map(s => f(s.id, esc(s.nom), s.id)).join('')}${f('futur', 'Fiction', 'futur')}</div>
       <p class="sr" id="compte">${vis.length} œuvres affichées</p>
       <ol class="ligne" aria-describedby="compte">${items}</ol></div>`
   };
@@ -539,6 +555,51 @@ main.addEventListener('click', e => {
   if (c) { const o = examen ? examen.oeuvre : main.querySelector('#imm-oeuvre').oeuvre; if (!o) return; if (c.dataset.imm === 'examiner') { examiner(o); return; } if (c.dataset.imm === 'lire') parler(`${o.titre}. ${txt(o)}`, null, 'imm'); else { depuis3D = true; stopVoix(); location.hash = 'oeuvre-' + o.id; } }
 });
 
+/* ---------- Exposition éphémère : les vingt Nuits de l'Info ---------- */
+let minuteur = null;
+const deux = n => String(n).padStart(2, '0');
+function texteCompte() {
+  const r = new Date(M.ephemere.fin) - Date.now();
+  if (r <= 0) return "L'exposition a fermé au lever du soleil, le 4 décembre 2026 à 8 h 01. Elle reste visible en archive.";
+  const s = Math.floor(r / 1000), j = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return `Fermeture au lever du soleil, dans ${j ? j + ' j ' : ''}${h} h ${deux(m)} min ${deux(s % 60)} s`;
+}
+function pageEphemere() {
+  const E = M.ephemere, max = Math.max(...E.nuits.map(n => n.participants || 0));
+  const total = E.nuits.reduce((a, n) => a + (n.participants || 0), 0);
+  textesALire['ephemere'] = "Exposition éphémère : vingt Nuits de l'Info. " + E.nuits.map(n => `${n.annee} : ${n.theme}.`).join(' ');
+  return {
+    titre: 'Exposition éphémère',
+    html: `<div class="eph-tete" style="${cvar('insolite')}"><div class="wrap">
+      <p class="fil"><a href="#hall">Hall</a> / Exposition éphémère</p>
+      <p class="surtitre">Exposition éphémère · une seule nuit</p>
+      <h1 tabindex="-1">Vingt Nuits de l'Info</h1>
+      <p>Pour la 20<sup>e</sup> édition, le musée expose l'endroit où il est né : vingt nuits blanches, de 2007 à 2026. Plus de ${total.toLocaleString('fr-FR')} participants sur les dix-neuf premières.</p>
+      <p class="compte" id="eph-compte">${texteCompte()}</p>
+      <div class="btns">${boutonLire('ephemere')}</div>
+    </div></div>
+    <div class="wrap">
+      <ol class="eph-liste" style="${cvar('insolite')}">${E.nuits.map(n => `<li class="${n.participants ? '' : 'maintenant'}"><span class="an">${n.annee}</span><div>
+        <p class="theme">${esc(n.theme)}</p>
+        ${n.participants ? `<p class="nb">${n.participants.toLocaleString('fr-FR')} participants · ${n.equipes} équipes</p><span class="barre" aria-hidden="true"><i style="width:${(n.participants / max * 100).toFixed(1)}%"></i></span>` : '<p class="nb">En ce moment, cette nuit.</p>'}
+      </div></li>`).join('')}</ol>
+      <p class="source-eph">Source : <a href="${esc(E.source.url)}" rel="noopener" target="_blank">${esc(E.source.nom)}<span class="sr"> (nouvel onglet)</span></a></p>
+      <section class="lettre" aria-labelledby="titre-lettre" style="${cvar('futur')}">
+        <span class="badge-fiction">Fiction</span>
+        <h2 id="titre-lettre">Lettre de 2046 aux Nuitudiants</h2>
+        <p>Nuitudiantes, Nuitudiants de 2026,</p>
+        <p>Je vous écris depuis 2046. D'ici, je vois ce que vous ne voyez pas encore : beaucoup des réussites de ce musée ont commencé petit. Un ruban adhésif. Un jeu vidéo. Une équipe qui ne voulait pas abandonner. Une nuit blanche entre amis.</p>
+        <p>Ce que vous construisez cette nuit compte. Faites-le ouvert, faites-le accessible, faites-le ensemble. Et n'oubliez pas de vous amuser.</p>
+        <p class="signe">Une ancienne Nuitudiante, vingt ans plus tard.</p>
+      </section>
+    </div>`
+  };
+}
+function lancerMinuteur() {
+  clearInterval(minuteur);
+  minuteur = setInterval(() => { const c = main.querySelector('#eph-compte'); if (!c) { clearInterval(minuteur); return; } c.textContent = texteCompte(); }, 1000);
+}
+
 function pageSources() {
   const n = M.oeuvres.reduce((a, o) => a + o.sources.length, 0);
   return {
@@ -547,7 +608,7 @@ function pageSources() {
       <p>Les ${M.oeuvres.length} œuvres réelles s'appuient sur ${n} sources. Nous avons privilégié les organismes officiels : ONU, OMS, agences spatiales, prix Nobel, agences du médicament. Les œuvres de 2027 à 2046 sont des fictions et sont marquées comme telles partout.</p>
       <h2>Accessibilité</h2>
       <p>Le musée se parcourt entièrement au clavier. Le texte peut être agrandi, les couleurs passées en contraste fort, les textes réécrits en langage simple et lus à voix haute. La police Atkinson Hyperlegible a été conçue par le Braille Institute pour les personnes malvoyantes. Aucune information ne passe par la couleur seule : la fiction est toujours rayée et nommée.</p>
-      ${M.salles.map(s => `<h2>Salle ${esc(s.nom)}</h2><ol class="liste-sources">${parSalle(s.id).map(o => `<li><a href="#oeuvre-${o.id}"><strong>${esc(o.titre)}</strong></a> (${esc(o.date)})<br>${o.sources.map(x => `<a href="${esc(x.url)}" rel="noopener" target="_blank">${esc(x.nom)}</a>`).join(' ; ')}</li>`).join('')}</ol>`).join('')}
+      ${[...M.salles, ...(M.collections || [])].map(s => `<h2>${esc(nomLieu(s))}</h2><ol class="liste-sources">${parSalle(s.id).map(o => `<li><a href="#oeuvre-${o.id}"><strong>${esc(o.titre)}</strong></a> (${esc(o.date)})<br>${o.sources.map(x => `<a href="${esc(x.url)}" rel="noopener" target="_blank">${esc(x.nom)}</a>`).join(' ; ')}</li>`).join('')}</ol>`).join('')}
       </div>`
   };
 }
@@ -648,13 +709,16 @@ function rendre(focus = true) {
   let p = null, nav = h;
   textesALire = {};
   if (h === 'hall' || h === '' || h === 'contenu') { p = pageHall(); nav = 'hall'; }
-  else if (h.startsWith('salle-')) { p = pageSalle(h.slice(6)); nav = ''; }
+  else if (h.startsWith('salle-') && h !== 'salle-insolite') { p = pageSalle(h.slice(6)); nav = ''; }
   else if (h.startsWith('oeuvre-')) { p = pageOeuvre(h.slice(7)); nav = ''; }
   else if (h === 'frise') p = pageFrise();
   else if (h === 'visite' || h.startsWith('visite-')) { p = pageVisite(+h.split('-')[1] || 1); nav = 'visite'; }
   else if (h === 'futur') p = pageFutur();
   else if (h === 'sources') p = pageSources();
   else if (h === 'musee-3d') p = pageMusee3D();
+  else if (h === 'insolite') { p = pageSalle('insolite'); nav = 'insolite'; }
+  else if (h === 'salle-insolite') { p = pageSalle('insolite'); nav = 'insolite'; }
+  else if (h === 'ephemere') p = pageEphemere();
   else if (h === 'quiz') { if (derniere !== 'quiz') Q = { i: 0, score: 0, rep: null }; p = pageQuiz(); }
   if (!p) { p = pageHall(); nav = 'hall'; }
   if (h === 'contenu') { main.focus(); return; }
@@ -670,6 +734,7 @@ function rendre(focus = true) {
   initHall();
   revelations();
   if (h === 'musee-3d') lancer3D();
+  if (h === 'ephemere') lancerMinuteur();
   if (focus && derniere !== h) {
     if (enLecture && !(nav === 'visite' && auto)) stopVoix();
     window.scrollTo(0, 0);
