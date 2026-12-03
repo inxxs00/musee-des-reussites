@@ -1,0 +1,305 @@
+/* Musée des réussites : navigation, rendu des pages, confort de visite, voix. */
+{
+const M = window.MUSEE, I = window.ICONES;
+const $ = (s, r = document) => r.querySelector(s);
+const main = $('#contenu');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ico = (n, cls = '') => `<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false" class="${cls}"><g class="ic">${I[n] || I.cible}</g></svg>`;
+const salle = id => M.salles.find(s => s.id === id);
+const cvar = id => `--c:var(--${id})`;
+const parSalle = id => M.oeuvres.filter(o => o.salle === id).sort((a, b) => a.annee - b.annee);
+const tous = () => [...M.oeuvres].sort((a, b) => a.annee - b.annee);
+const trouve = id => M.oeuvres.find(o => o.id === id) || M.futur.find(o => o.id === id);
+
+/* ---------- Préférences ---------- */
+const DEF = { taille: '1', theme: 'auto', simple: false, espace: false, mouvement: false, vitesse: 1 };
+let P = { ...DEF };
+try { P = { ...DEF, ...JSON.parse(localStorage.getItem('musee-prefs') || '{}') }; } catch (e) {}
+const sauver = () => { try { localStorage.setItem('musee-prefs', JSON.stringify(P)); } catch (e) {} };
+const txt = o => (P.simple && o.simple) ? o.simple : o.texte;
+
+function appliquer() {
+  const r = document.documentElement;
+  r.style.setProperty('--taille', P.taille);
+  if (P.theme === 'auto') r.removeAttribute('data-theme'); else r.setAttribute('data-theme', P.theme);
+  r.setAttribute('data-espace', P.espace ? 'on' : 'off');
+  r.setAttribute('data-mouvement', P.mouvement ? 'off' : 'on');
+  const t = { '1': 'taille-1', '1.25': 'taille-2', '1.5': 'taille-3' }[P.taille] || 'taille-1';
+  $('#' + t).checked = true;
+  $('#theme-' + ({ auto: 'auto', light: 'clair', dark: 'sombre', contrast: 'contraste' }[P.theme] || 'auto')).checked = true;
+  $('#opt-simple').checked = P.simple;
+  $('#opt-espace').checked = P.espace;
+  $('#opt-mouvement').checked = P.mouvement;
+  $('#opt-vitesse').value = P.vitesse;
+  $('#out-vitesse').textContent = '×' + Number(P.vitesse).toFixed(1).replace('.', ',');
+}
+
+document.querySelectorAll('input[name=taille]').forEach(i => i.addEventListener('change', () => { P.taille = i.value; sauver(); appliquer(); }));
+document.querySelectorAll('input[name=theme]').forEach(i => i.addEventListener('change', () => { P.theme = i.value; sauver(); appliquer(); }));
+$('#opt-simple').addEventListener('change', e => { P.simple = e.target.checked; sauver(); appliquer(); rendre(false); annoncer(P.simple ? 'Langage simple activé.' : 'Langage simple désactivé.'); });
+$('#opt-espace').addEventListener('change', e => { P.espace = e.target.checked; sauver(); appliquer(); });
+$('#opt-mouvement').addEventListener('change', e => { P.mouvement = e.target.checked; sauver(); appliquer(); });
+$('#opt-vitesse').addEventListener('input', e => { P.vitesse = Number(e.target.value); sauver(); appliquer(); });
+$('#btn-test-voix').addEventListener('click', () => parler('Bonjour, je suis la voix du musée des réussites.'));
+
+const btnA = $('#btn-a11y'), pan = $('#panneau-a11y');
+function panneau(ouvrir) {
+  pan.hidden = !ouvrir; btnA.setAttribute('aria-expanded', String(ouvrir));
+  if (ouvrir) $('#titre-a11y').setAttribute('tabindex', '-1'), $('#titre-a11y').focus(); else btnA.focus();
+}
+btnA.addEventListener('click', () => panneau(pan.hidden));
+$('#btn-fermer-a11y').addEventListener('click', () => panneau(false));
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pan.hidden) panneau(false); });
+
+/* ---------- Voix ---------- */
+const synth = window.speechSynthesis;
+let voixFr = null, enLecture = null;
+function chargerVoix() { if (!synth) return; const v = synth.getVoices(); voixFr = v.find(x => /^fr(-|_)FR/i.test(x.lang)) || v.find(x => /^fr/i.test(x.lang)) || null; }
+if (synth) { chargerVoix(); synth.onvoiceschanged = chargerVoix; }
+function stopVoix() { if (synth) synth.cancel(); enLecture = null; majBoutonsVoix(); }
+function parler(texte, fin, cle = 'x') {
+  if (!synth) { annoncer("La lecture à voix haute n'est pas disponible dans ce navigateur."); return; }
+  synth.cancel();
+  const u = new SpeechSynthesisUtterance(texte);
+  u.lang = 'fr-FR'; u.rate = Number(P.vitesse) || 1; if (voixFr) u.voice = voixFr;
+  u.onend = () => { if (enLecture === cle) { enLecture = null; majBoutonsVoix(); if (fin) fin(); } };
+  u.onerror = () => { enLecture = null; majBoutonsVoix(); };
+  enLecture = cle; majBoutonsVoix();
+  synth.speak(u);
+}
+function majBoutonsVoix() {
+  document.querySelectorAll('[data-lire]').forEach(b => {
+    const on = enLecture === b.dataset.lire;
+    b.setAttribute('aria-pressed', String(on));
+    b.querySelector('.lbl').textContent = on ? 'Arrêter la lecture' : 'Écouter';
+    b.querySelector('.ondes-voix').hidden = !on;
+  });
+}
+const boutonLire = cle => `<button type="button" class="btn" data-lire="${esc(cle)}" aria-pressed="false">${ico('ondes')}<span class="lbl">Écouter</span><span class="ondes-voix" hidden aria-hidden="true"><i></i><i></i><i></i></span></button>`;
+main.addEventListener('click', e => {
+  const b = e.target.closest('[data-lire]'); if (!b) return;
+  const cle = b.dataset.lire;
+  if (enLecture === cle) { stopVoix(); return; }
+  const t = textesALire[cle]; if (t) parler(t, null, cle);
+});
+let textesALire = {};
+
+/* ---------- Annonces et titre ---------- */
+function annoncer(m) { const a = $('#annonce'); a.textContent = ''; setTimeout(() => a.textContent = m, 60); }
+
+/* ---------- Pages ---------- */
+function pageHall() {
+  const n = id => parSalle(id).length;
+  const piece = (s, i) => `<a class="piece" style="grid-area:${s.id};${cvar(s.id)}" href="#salle-${s.id}">
+      <span class="piece-num" aria-hidden="true">${i + 1}</span>${ico(s.icone)}
+      <span class="piece-nom">${esc(s.nom)}</span><span class="piece-info">${n(s.id)} œuvres</span></a>`;
+  const barres = [];
+  for (let a = 2006; a <= 2046; a++) {
+    const k = M.oeuvres.filter(o => o.annee === a).length + M.futur.filter(o => o.annee === a).length;
+    barres.push(`<i class="${a > 2026 ? 'f' : ''}" style="height:${k ? 25 + k * 30 : 6}%"></i>`);
+  }
+  return {
+    titre: 'Hall',
+    html: `<div class="wrap">
+    <div class="hall-tete">
+      <div><h1 tabindex="-1">Musée des réussites de l'Humanité</h1></div>
+      <p>Vingt ans de progrès réels, de 2006 à 2026, chacun avec sa source. Puis vingt ans de réussites imaginées, jusqu'en 2046. Choisis une salle sur le plan.</p>
+    </div>
+    <nav aria-label="Plan du musée">
+      <div class="plan">
+        <a class="piece p-frise" href="#frise"><span class="piece-nom">Galerie de la frise</span><span class="piece-info">Toutes les œuvres de 2006 à 2046</span><span class="mini-frise" aria-hidden="true">${barres.join('')}</span></a>
+        ${M.salles.map(piece).join('')}
+        <div class="piece p-hall"><span class="piece-nom">Hall d'accueil</span><span class="piece-info">Point de départ de la visite guidée</span><span class="ici">Tu es ici</span></div>
+        <a class="piece p-futur" href="#futur">${ico('fusee')}<span class="piece-nom">Aile du futur</span><span class="piece-info">${M.futur.length} œuvres imaginées, 2027 à 2046. Fiction.</span></a>
+      </div>
+    </nav>
+    <div class="bande-cta">
+      <div><h2>Visite guidée, ${M.visite.length} étapes</h2><p>Un parcours pas à pas, avec lecture à voix haute. Environ 5 minutes.</p></div>
+      <a class="btn btn-plein" href="#visite-1">${ico('ondes')}Commencer la visite</a>
+    </div>
+    </div>`
+  };
+}
+
+function cartel(o, fiction) {
+  const c = fiction ? 'futur' : o.salle;
+  return `<li><article class="cartel" style="${cvar(c)}">
+    <div class="cartel-oeuvre">${ico(o.icone)}${fiction ? '<span class="badge-fiction">Fiction</span>' : ''}</div>
+    <div class="cartel-corps"><span class="date">${esc(o.date || o.annee)}</span>
+    <h3><a href="#oeuvre-${o.id}">${esc(o.titre)}</a></h3>
+    <p>${esc(premiere(txt(o)))}</p></div></article></li>`;
+}
+const premiere = t => { const m = t.match(/^.*?[.!?](\s|$)/); return m ? m[0].trim() : t; };
+
+function pageSalle(id) {
+  const s = salle(id); if (!s) return null;
+  const os = parSalle(id);
+  const i = M.salles.indexOf(s), prec = M.salles[i - 1], suiv = M.salles[i + 1];
+  textesALire['salle'] = `Salle ${s.nom}. ${s.intro} ` + os.map(o => `${o.date}. ${o.titre}.`).join(' ');
+  return {
+    titre: 'Salle ' + s.nom,
+    html: `<div class="salle-tete" style="${cvar(id)}"><div class="wrap">${ico(s.icone)}
+      <div><p class="fil"><a href="#hall">Hall</a> / Salle ${i + 1}</p><h1 tabindex="-1">${esc(s.nom)}</h1><p>${esc(s.intro)}</p>
+      <div class="btns" style="margin-top:1rem">${boutonLire('salle')}</div></div></div></div>
+      <div class="wrap"><ul class="cartels" style="${cvar(id)}">${os.map(o => cartel(o)).join('')}</ul>
+      <div class="suite" style="margin:0 0 3rem">
+        ${prec ? `<a class="btn" href="#salle-${prec.id}">← Salle ${esc(prec.nom)}</a>` : '<a class="btn" href="#hall">← Hall</a>'}
+        ${suiv ? `<a class="btn" href="#salle-${suiv.id}">Salle ${esc(suiv.nom)} →</a>` : '<a class="btn" href="#futur">Aile du futur →</a>'}
+      </div></div>`
+  };
+}
+
+function pageOeuvre(id) {
+  const o = trouve(id); if (!o) return null;
+  const fiction = !o.salle, s = fiction ? null : salle(o.salle);
+  const liste = fiction ? M.futur : parSalle(o.salle);
+  const i = liste.indexOf(o), prec = liste[i - 1], suiv = liste[i + 1];
+  const c = fiction ? 'futur' : o.salle;
+  textesALire['oeuvre'] = `${o.titre}. ${o.date || o.annee}. ${fiction ? 'Fiction. ' : ''}${txt(o)}`;
+  return {
+    titre: o.titre,
+    html: `<div class="wrap" style="${cvar(c)}"><div class="oeuvre">
+      <div class="tableau" role="img" aria-label="Pictogramme : ${esc(o.titre)}">${ico(o.icone)}</div>
+      <div class="oeuvre-texte">
+        <p class="fil"><a href="#hall">Hall</a> / ${fiction ? '<a href="#futur">Aile du futur</a>' : `<a href="#salle-${s.id}">Salle ${esc(s.nom)}</a>`}</p>
+        <div class="meta"><span class="pastille">${esc(o.date || o.annee)}</span>${fiction ? '<span class="pastille">Fiction, œuvre imaginée</span>' : ''}</div>
+        <h1 tabindex="-1">${esc(o.titre)}</h1>
+        <p class="texte">${esc(txt(o))}</p>
+        <div class="btns">${boutonLire('oeuvre')}</div>
+        ${fiction ? `<div class="sources"><h2>Fiction</h2><p>Cette œuvre est imaginée par l'équipe du musée. Ce n'est pas un fait réel.</p></div>` :
+        `<div class="sources"><h2>Sources</h2><ul>${o.sources.map(x => `<li><a href="${esc(x.url)}" rel="noopener" target="_blank">${esc(x.nom)}<span class="sr"> (nouvel onglet)</span></a></li>`).join('')}</ul></div>`}
+        <div class="suite">
+          ${prec ? `<a class="btn" href="#oeuvre-${prec.id}">← ${esc(prec.titre)}</a>` : '<span></span>'}
+          ${suiv ? `<a class="btn" href="#oeuvre-${suiv.id}">${esc(suiv.titre)} →</a>` : `<a class="btn" href="${fiction ? '#frise' : '#salle-' + o.salle}">Retour ${fiction ? 'à la frise' : 'à la salle'}</a>`}
+        </div>
+      </div></div></div>`
+  };
+}
+
+let filtre = 'tout';
+function pageFrise() {
+  const toutes = [...tous(), ...M.futur.map(f => ({ ...f, fiction: true }))];
+  const vis = toutes.filter(o => filtre === 'tout' || (filtre === 'futur' ? o.fiction : o.salle === filtre));
+  const pct = a => ((a - 2006) / 40 * 100).toFixed(2);
+  const pts = toutes.map((o, k) => {
+    const meme = toutes.slice(0, k).filter(x => x.annee === o.annee).length;
+    return `<span class="pt" style="left:${pct(o.annee)}%;height:${22 + meme * 22}%;${cvar(o.fiction ? 'futur' : o.salle)}"></span>`;
+  }).join('');
+  const ans = [2006, 2016, 2026, 2036, 2046].map(a => `<span class="an ${a % 20 ? 'mid' : ''}" style="left:${pct(a)}%">${a}</span>`).join('');
+  let seuil = false;
+  const items = vis.map(o => {
+    let h = '';
+    if (o.fiction && !seuil) { seuil = true; h = `<li class="seuil">Aujourd'hui, 2026. Après cette ligne, tout est imaginé.</li>`; }
+    const c = o.fiction ? 'futur' : o.salle;
+    return h + `<li class="${o.fiction ? 'fic' : ''}" style="${cvar(c)}"><span class="annee">${o.annee}</span>
+      <a href="#oeuvre-${o.id}"><strong>${esc(o.titre)}</strong><span>${o.fiction ? 'Fiction' : 'Salle ' + esc(salle(o.salle).nom)}</span></a></li>`;
+  }).join('');
+  const f = (v, l, c) => `<button type="button" data-filtre="${v}" aria-pressed="${filtre === v}" ${c ? `style="${cvar(c)}"` : ''}>${l}</button>`;
+  return {
+    titre: 'Frise',
+    html: `<div class="wrap"><div class="frise-tete"><h1 tabindex="-1">La grande frise, 2006 à 2046</h1>
+      <p>Chaque trait est une œuvre. À gauche du trait pointillé, le réel. À droite, la zone rayée : la fiction.</p></div>
+      <div class="echelle" aria-hidden="true"><span class="zone-f" style="left:${pct(2026.5)}%"></span>${pts}<span class="auj" style="left:${pct(2026.5)}%"><span>Aujourd'hui</span></span>${ans}</div>
+      <div class="filtres" role="group" aria-label="Filtrer la frise">${f('tout', 'Tout')}${M.salles.map(s => f(s.id, esc(s.nom), s.id)).join('')}${f('futur', 'Fiction', 'futur')}</div>
+      <p class="sr" id="compte">${vis.length} œuvres affichées</p>
+      <ol class="ligne" aria-describedby="compte">${items}</ol></div>`
+  };
+}
+main.addEventListener('click', e => {
+  const b = e.target.closest('[data-filtre]'); if (!b) return;
+  filtre = b.dataset.filtre; rendre(false);
+  const nb = main.querySelector(`[data-filtre="${filtre}"]`); if (nb) nb.focus();
+  annoncer($('#compte').textContent);
+});
+
+let auto = false;
+function pageVisite(n) {
+  const k = Math.min(Math.max(1, n || 1), M.visite.length), e = M.visite[k - 1];
+  let ap = '';
+  const cible = e.cible.startsWith('oeuvre-') ? trouve(e.cible.slice(7)) : null;
+  if (cible) ap = `<div class="apercu" style="${cvar(cible.salle)}"><div class="cartel-oeuvre">${ico(cible.icone)}</div><div class="cartel-corps"><span class="date">${esc(cible.date)}</span><h2 style="font-size:1.2rem;margin:0">${esc(cible.titre)}</h2><a class="btn" href="#oeuvre-${cible.id}" style="align-self:flex-start;margin-top:.6rem">Voir la fiche complète</a></div></div>`;
+  else ap = `<div class="apercu" style="${cvar(e.cible === 'futur' ? 'futur' : 'numerique')}"><div class="cartel-oeuvre">${ico(e.cible === 'futur' ? 'fusee' : e.cible === 'frise' ? 'reseau' : 'accessibilite')}</div><div class="cartel-corps"><a class="btn" href="#${e.cible}" style="align-self:flex-start">Ouvrir : ${esc(e.titre)}</a></div></div>`;
+  textesALire['etape'] = `Étape ${k}. ${e.titre}. ${e.texte}`;
+  return {
+    titre: 'Visite guidée, étape ' + k, k,
+    html: `<div class="wrap"><div class="visite">
+      <div class="etape-carte">
+        <div class="progression" aria-hidden="true">${M.visite.map((_, j) => `<i class="${j < k ? 'ok' : ''}"></i>`).join('')}</div>
+        <p class="fil">Visite guidée, étape ${k} sur ${M.visite.length}</p>
+        <h1 tabindex="-1">${esc(e.titre)}</h1>
+        <p class="texte">${esc(e.texte)}</p>
+        <div class="btns">${boutonLire('etape')}
+          <label class="bascule"><input type="checkbox" id="opt-auto" ${auto ? 'checked' : ''}><span>Enchaîner les étapes</span></label></div>
+        <div class="suite">
+          ${k > 1 ? `<a class="btn" href="#visite-${k - 1}">← Précédente</a>` : '<a class="btn" href="#hall">← Hall</a>'}
+          ${k < M.visite.length ? `<a class="btn btn-plein" href="#visite-${k + 1}">Suivante →</a>` : '<a class="btn btn-plein" href="#futur">Terminer dans l\'aile du futur</a>'}
+        </div>
+      </div>${ap}</div></div>`
+  };
+}
+main.addEventListener('change', e => {
+  if (e.target.id !== 'opt-auto') return;
+  auto = e.target.checked;
+  if (auto) lireEtape();
+});
+function lireEtape() {
+  const m = location.hash.match(/^#visite-(\d+)$/); const k = m ? +m[1] : 1;
+  parler(textesALire['etape'], () => { if (auto && k < M.visite.length) setTimeout(() => { if (auto) location.hash = 'visite-' + (k + 1); }, 900); else if (k >= M.visite.length) auto = false; }, 'etape');
+}
+
+function pageFutur() {
+  return {
+    titre: 'Aile du futur',
+    html: `<div class="futur-tete" style="${cvar('futur')}"><div class="wrap"><div class="encart">
+      <p class="fil"><a href="#hall">Hall</a> / Aile du futur</p><h1 tabindex="-1">Aile du futur, 2027 à 2046</h1>
+      <p><strong>Tout ici est imaginé.</strong> Ce sont des réussites que l'on peut espérer. Elles ne sont pas réelles et n'ont pas de source.</p></div></div></div>
+      <div class="wrap"><ul class="cartels" style="${cvar('futur')}">${M.futur.map(o => cartel(o, true)).join('')}</ul></div>`
+  };
+}
+
+function pageSources() {
+  const n = M.oeuvres.reduce((a, o) => a + o.sources.length, 0);
+  return {
+    titre: 'Sources',
+    html: `<div class="wrap page-texte"><h1 tabindex="-1">Sources et méthode</h1>
+      <p>Les ${M.oeuvres.length} œuvres réelles s'appuient sur ${n} sources. Nous avons privilégié les organismes officiels : ONU, OMS, agences spatiales, prix Nobel, agences du médicament. Les œuvres de 2027 à 2046 sont des fictions et sont marquées comme telles partout.</p>
+      <h2>Accessibilité</h2>
+      <p>Le musée se parcourt entièrement au clavier. Le texte peut être agrandi, les couleurs passées en contraste fort, les textes réécrits en langage simple et lus à voix haute. La police Atkinson Hyperlegible a été conçue par le Braille Institute pour les personnes malvoyantes. Aucune information ne passe par la couleur seule : la fiction est toujours rayée et nommée.</p>
+      ${M.salles.map(s => `<h2>Salle ${esc(s.nom)}</h2><ol class="liste-sources">${parSalle(s.id).map(o => `<li><a href="#oeuvre-${o.id}"><strong>${esc(o.titre)}</strong></a> (${esc(o.date)})<br>${o.sources.map(x => `<a href="${esc(x.url)}" rel="noopener" target="_blank">${esc(x.nom)}</a>`).join(' ; ')}</li>`).join('')}</ol>`).join('')}
+      </div>`
+  };
+}
+
+/* ---------- Routeur ---------- */
+let derniere = '';
+function rendre(focus = true) {
+  const h = (location.hash || '#hall').slice(1);
+  let p = null, nav = h;
+  textesALire = {};
+  if (h === 'hall' || h === '' || h === 'contenu') { p = pageHall(); nav = 'hall'; }
+  else if (h.startsWith('salle-')) { p = pageSalle(h.slice(6)); nav = ''; }
+  else if (h.startsWith('oeuvre-')) { p = pageOeuvre(h.slice(7)); nav = ''; }
+  else if (h === 'frise') p = pageFrise();
+  else if (h === 'visite' || h.startsWith('visite-')) { p = pageVisite(+h.split('-')[1] || 1); nav = 'visite'; }
+  else if (h === 'futur') p = pageFutur();
+  else if (h === 'sources') p = pageSources();
+  if (!p) { p = pageHall(); nav = 'hall'; }
+  if (h === 'contenu') { main.focus(); return; }
+  main.innerHTML = p.html;
+  document.title = p.titre + ' | Musée des réussites';
+  document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  majBoutonsVoix();
+  if (focus && derniere !== h) {
+    if (enLecture && !(nav === 'visite' && auto)) stopVoix();
+    window.scrollTo(0, 0);
+    const t = main.querySelector('h1'); if (t) t.focus({ preventScroll: true });
+    annoncer(p.titre);
+    if (nav === 'visite' && auto) lireEtape();
+  }
+  derniere = h;
+}
+window.addEventListener('hashchange', () => rendre(true));
+document.querySelectorAll('[data-i]').forEach(g => g.innerHTML = I[g.dataset.i] || '');
+appliquer();
+rendre(false);
+}

@@ -1,0 +1,34 @@
+# Musée des réussites de l'Humanité, 2006 à 2046
+
+Projet de la Nuit de l'Info 2026.
+
+Un musée en ligne : un hall avec un plan cliquable, 5 salles (Santé, Climat et nature, Espace, Numérique, Société), une frise de 2006 à 2046, une visite guidée lue à voix haute et une aile du futur.
+
+- **2006 à 2026 : réel.** Chaque œuvre a au moins une source (ONU, OMS, agences spatiales, prix Nobel, agences du médicament). Voir la page « Sources » du site.
+- **2027 à 2046 : fiction.** Ces œuvres sont imaginées, rayées et marquées « Fiction » partout.
+
+## Accessibilité
+
+- Navigation complète au clavier, lien d'évitement, focus visible.
+- Réglages « Confort de visite » : taille du texte, thème clair, sombre ou contraste fort, langage simple, texte aéré, réduction des animations, vitesse de la voix.
+- Lecture à voix haute avec la synthèse vocale du navigateur (Web Speech API).
+- Police Atkinson Hyperlegible (Braille Institute).
+- Aucune information portée par la couleur seule.
+- Contrôle automatique axe-core (WCAG 2.1 AA) : 0 violation détectée sur les pages testées.
+
+## Lancer le site
+
+Aucune installation. Ouvrir `index.html` dans un navigateur, ou servir le dossier :
+
+```
+python3 -m http.server 8000
+```
+
+## Modifier le contenu
+
+Tout le contenu est dans `data.js` (salles, œuvres, sources, fiction, étapes de la visite). Les pictogrammes sont dans `icons.js`.
+
+## Licences
+
+- Code : licence MIT (voir `LICENSE`).
+- Textes et pictogrammes : CC BY-SA 4.0.

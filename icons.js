@@ -1,0 +1,32 @@
+/* Pictogrammes dessinés pour le musée (licence libre, voir LICENSE).
+   Grille 48 x 48, trait = currentColor. */
+window.ICONES = {
+  coeur: '<path d="M24 41S7 30.5 7 18.5A8.5 8.5 0 0 1 24 14a8.5 8.5 0 0 1 17 4.5C41 30.5 24 41 24 41Z"/><path d="M12 24h7l3-6 4 11 3-5h7"/>',
+  feuille: '<path d="M9 39C9 19 21 9 40 8c0 20-10 31-29 31"/><path d="M9 39 30 18"/><path d="M19 29h9M24 24v-7"/>',
+  planete: '<circle cx="24" cy="24" r="11"/><path d="M8 31c-4 4 2 7 14 3s21-12 18-17c-1-2-4-2-7-1"/>',
+  puce: '<rect x="13" y="13" width="22" height="22" rx="3"/><rect x="19" y="19" width="10" height="10"/><path d="M18 6v7M24 6v7M30 6v7M18 35v7M24 35v7M30 35v7M6 18h7M6 24h7M6 30h7M35 18h7M35 24h7M35 30h7"/>',
+  mains: '<path d="M6 29l8-8c2-2 5-2 7 0l3 3 3-3c2-2 5-2 7 0l8 8"/><path d="M14 21l10 10 10-10"/><path d="M6 29l9 9h18l9-9"/>',
+  seringue: '<path d="M33 7l8 8M37 11l-4 4"/><path d="M35 13 15 33l-6 0 0-6L29 7"/><path d="M9 39l6-6M21 21l4 4M17 25l4 4"/>',
+  adn: '<path d="M15 6c0 12 18 12 18 24s-18 6-18 12"/><path d="M33 6c0 12-18 12-18 24s18 6 18 12"/><path d="M18 12h12M17 24h14M18 36h12"/>',
+  bouclier: '<path d="M24 6 9 12v11c0 9 6 16 15 19 9-3 15-10 15-19V12Z"/><path d="M17 24l5 5 9-10"/>',
+  moustique: '<ellipse cx="24" cy="28" rx="4" ry="9"/><circle cx="24" cy="16" r="3"/><path d="M24 13V5M21 22 8 14M27 22l13-8M20 30 9 38M28 30l11 8M21 26H8M27 26h13"/>',
+  flocon: '<path d="M24 6v36M8.4 15l31.2 18M8.4 33l31.2-18"/><path d="M19 9l5 4 5-4M19 39l5-4 5 4M9 21l6-1-1-6M39 27l-6 1 1 6M9 27l6 1-1 6M39 21l-6-1 1-6"/>',
+  globe: '<circle cx="24" cy="24" r="17"/><path d="M7 24h34M24 7c-6 5-7 29 0 34M24 7c6 5 7 29 0 34"/>',
+  soleil: '<circle cx="24" cy="24" r="8"/><path d="M24 5v6M24 37v6M5 24h6M37 24h6M10.6 10.6l4.2 4.2M33.2 33.2l4.2 4.2M10.6 37.4l4.2-4.2M33.2 14.8l4.2-4.2"/>',
+  vague: '<path d="M4 20c5-6 10-6 15 0s10 6 15 0 7-5 10-3"/><path d="M4 30c5-6 10-6 15 0s10 6 15 0 7-5 10-3"/><path d="M4 40c5-6 10-6 15 0s10 6 15 0 7-5 10-3"/>',
+  rover: '<rect x="10" y="18" width="24" height="10" rx="2"/><path d="M22 18v-6h6M28 12l4-4"/><circle cx="12" cy="36" r="4"/><circle cx="24" cy="36" r="4"/><circle cx="36" cy="36" r="4"/><path d="M34 28l2 4"/>',
+  comete: '<circle cx="33" cy="15" r="7"/><path d="M28 20 6 42M26 15 8 29M33 22 19 40"/>',
+  ondes: '<circle cx="24" cy="24" r="3"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="17" stroke-dasharray="4 4"/>',
+  "trou-noir": '<circle cx="24" cy="24" r="7" fill="currentColor"/><ellipse cx="24" cy="24" rx="19" ry="7"/><path d="M12 13c7-6 17-6 24 0M12 35c7 6 17 6 24 0"/>',
+  telescope: '<path d="M8 21 34 9l4 9-26 12Z"/><path d="M38 18l3-1-3-8-3 1"/><path d="M21 26l-7 16M23 25l7 17M22 26v16"/>',
+  fusee: '<path d="M24 4c8 6 9 16 6 26H18c-3-10-2-20 6-26Z"/><circle cx="24" cy="17" r="3"/><path d="M18 30l-6 6 1-9M30 30l6 6-1-9M21 34l3 8 3-8"/>',
+  go: '<rect x="7" y="7" width="34" height="34"/><path d="M7 18h34M7 30h34M18 7v34M30 7v34"/><circle cx="18" cy="18" r="4" fill="currentColor"/><circle cx="30" cy="30" r="4"/><circle cx="30" cy="18" r="4" fill="currentColor"/>',
+  cadenas: '<rect x="10" y="21" width="28" height="20" rx="3"/><path d="M16 21v-6a8 8 0 0 1 16 0v6"/><path d="M24 29v5"/>',
+  proteine: '<path d="M8 36c4-10 10 2 14-8s-6-12 0-18 12 6 16 0"/><circle cx="8" cy="36" r="3"/><circle cx="38" cy="10" r="3"/><path d="M14 26c3 3 6 3 8 2M26 20c3 2 6 1 7-1"/>',
+  reseau: '<circle cx="24" cy="10" r="4"/><circle cx="10" cy="34" r="4"/><circle cx="38" cy="34" r="4"/><circle cx="24" cy="26" r="4"/><path d="M24 14v8M21 28l-8 4M27 28l8 4M13 34h21"/>',
+  accessibilite: '<circle cx="24" cy="8" r="3.5"/><path d="M9 16l15 3 15-3M24 19v9l-6 14M24 28l6 14"/>',
+  piece: '<circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="11"/><path d="M27 19c-1-2-6-2-6 1s6 2 6 5-5 3-6 1M24 16v2M24 30v2"/>',
+  livre: '<path d="M24 12c-5-4-12-4-17-2v28c5-2 12-2 17 2 5-4 12-4 17-2V10c-5-2-12-2-17 2Z"/><path d="M24 12v28"/>',
+  cible: '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><circle cx="24" cy="24" r="3" fill="currentColor"/>',
+  medaille: '<path d="M16 5l8 13 8-13M12 5h8M28 5h8"/><circle cx="24" cy="31" r="11"/><path d="M24 25l2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5Z"/>'
+};
