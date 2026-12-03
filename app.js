@@ -115,7 +115,7 @@ function pageHall() {
     </nav>
     <div class="bande-cta">
       <div><h2>Visite guidée, ${M.visite.length} étapes</h2><p>Un parcours pas à pas, avec lecture à voix haute. Environ 5 minutes.</p></div>
-      <a class="btn btn-plein" href="#visite-1">${ico('ondes')}Commencer la visite</a>
+      <div class="btns"><a class="btn btn-plein" href="#visite-1">${ico('ondes')}Commencer la visite</a><a class="btn" href="#quiz">${ico('cible')}Faire le quiz</a></div>
     </div>
     </div>`
   };
@@ -232,7 +232,7 @@ function pageVisite(n) {
           <label class="bascule"><input type="checkbox" id="opt-auto" ${auto ? 'checked' : ''}><span>Enchaîner les étapes</span></label></div>
         <div class="suite">
           ${k > 1 ? `<a class="btn" href="#visite-${k - 1}">← Précédente</a>` : '<a class="btn" href="#hall">← Hall</a>'}
-          ${k < M.visite.length ? `<a class="btn btn-plein" href="#visite-${k + 1}">Suivante →</a>` : '<a class="btn btn-plein" href="#futur">Terminer dans l\'aile du futur</a>'}
+          ${k < M.visite.length ? `<a class="btn btn-plein" href="#visite-${k + 1}">Suivante →</a>` : '<a class="btn btn-plein" href="#quiz">Finir avec le quiz</a>'}
         </div>
       </div>${ap}</div></div>`
   };
@@ -253,7 +253,8 @@ function pageFutur() {
     html: `<div class="futur-tete" style="${cvar('futur')}"><div class="wrap"><div class="encart">
       <p class="fil"><a href="#hall">Hall</a> / Aile du futur</p><h1 tabindex="-1">Aile du futur, 2027 à 2046</h1>
       <p><strong>Tout ici est imaginé.</strong> Ce sont des réussites que l'on peut espérer. Elles ne sont pas réelles et n'ont pas de source.</p></div></div></div>
-      <div class="wrap"><ul class="cartels" style="${cvar('futur')}">${M.futur.map(o => cartel(o, true)).join('')}</ul></div>`
+      <div class="wrap"><ul class="cartels" style="${cvar('futur')}">${M.futur.map(o => cartel(o, true)).join('')}</ul>
+      <div class="bande-cta"><div><h2>Et toi, quelle réussite ajouterais-tu ?</h2><p>Teste d'abord ce que tu as retenu de la visite.</p></div><a class="btn btn-plein" href="#quiz">${ico('cible')}Faire le quiz</a></div></div>`
   };
 }
 
@@ -270,6 +271,48 @@ function pageSources() {
   };
 }
 
+
+let Q = { i: 0, score: 0, rep: null };
+function pageQuiz() {
+  const n = M.quiz.length;
+  if (Q.i >= n) {
+    textesALire['quiz'] = `Quiz terminé. Tu as ${Q.score} bonnes réponses sur ${n}.`;
+    return { titre: 'Quiz, résultat', html: `<div class="wrap page-texte"><div class="etape-carte quiz">
+      <p class="fil">Quiz de fin de visite</p><h1 tabindex="-1">${Q.score} sur ${n}</h1>
+      <p class="texte">${Q.score === n ? 'Parfait. Tu connais le musée par cœur.' : Q.score >= n / 2 ? 'Bravo, belle visite.' : 'Pas mal. Fais un tour dans les salles et retente ta chance.'}</p>
+      <div class="btns"><button type="button" class="btn btn-plein" data-quiz="rejouer">Rejouer</button><a class="btn" href="#hall">Retour au hall</a></div></div></div>` };
+  }
+  const q = M.quiz[Q.i], o = trouve(q.oeuvre), c = o.salle;
+  const rep = Q.rep;
+  textesALire['quiz'] = `Question ${Q.i + 1}. ${q.q} ` + q.choix.map((x, j) => `Réponse ${j + 1} : ${x}.`).join(' ');
+  return { titre: 'Quiz, question ' + (Q.i + 1), html: `<div class="wrap page-texte"><div class="etape-carte quiz" style="${cvar(c)}">
+    <div class="progression" aria-hidden="true">${M.quiz.map((_, j) => `<i class="${j < Q.i + (rep !== null ? 1 : 0) ? 'ok' : ''}"></i>`).join('')}</div>
+    <p class="fil">Quiz de fin de visite, question ${Q.i + 1} sur ${n}</p>
+    <form id="form-quiz"><fieldset ${rep !== null ? 'disabled' : ''}><legend><h1 tabindex="-1">${esc(q.q)}</h1></legend>
+      <div class="choix">${q.choix.map((x, j) => `<label class="choix-l ${rep !== null && j === q.bon ? 'bon' : ''} ${rep === j && j !== q.bon ? 'faux' : ''}"><input type="radio" name="rq" value="${j}" ${rep === j ? 'checked' : ''}><span>${esc(x)}</span>${rep !== null && j === q.bon ? '<b>Bonne réponse</b>' : ''}${rep === j && j !== q.bon ? '<b>Ta réponse</b>' : ''}</label>`).join('')}</div></fieldset>
+      ${rep === null ? `<div class="btns">${boutonLire('quiz')}<button type="submit" class="btn btn-plein">Valider</button></div>` : ''}
+    </form>
+    <div id="retour-quiz" aria-live="polite">${rep !== null ? `<p class="texte"><strong>${rep === q.bon ? 'Bravo !' : 'Raté.'}</strong> ${esc(premiere(o.texte))}</p>
+      <div class="btns"><a class="btn" href="#oeuvre-${o.id}">Revoir l'œuvre</a><button type="button" class="btn btn-plein" data-quiz="suite">${Q.i + 1 < n ? 'Question suivante' : 'Voir mon score'}</button></div>` : ''}</div>
+    </div></div>` };
+}
+main.addEventListener('submit', e => {
+  if (e.target.id !== 'form-quiz') return;
+  e.preventDefault();
+  const v = e.target.querySelector('input[name=rq]:checked');
+  if (!v) { annoncer('Choisis une réponse.'); return; }
+  Q.rep = +v.value; if (Q.rep === M.quiz[Q.i].bon) Q.score++;
+  rendre(false);
+  const b = main.querySelector('[data-quiz=suite]'); if (b) b.focus();
+});
+main.addEventListener('click', e => {
+  const b = e.target.closest('[data-quiz]'); if (!b) return;
+  if (b.dataset.quiz === 'rejouer') Q = { i: 0, score: 0, rep: null }; else { Q.i++; Q.rep = null; }
+  stopVoix(); rendre(false);
+  const t = main.querySelector('h1'); if (t) t.focus();
+  annoncer(document.title.split(' | ')[0]);
+});
+
 /* ---------- Routeur ---------- */
 let derniere = '';
 function rendre(focus = true) {
@@ -283,6 +326,7 @@ function rendre(focus = true) {
   else if (h === 'visite' || h.startsWith('visite-')) { p = pageVisite(+h.split('-')[1] || 1); nav = 'visite'; }
   else if (h === 'futur') p = pageFutur();
   else if (h === 'sources') p = pageSources();
+  else if (h === 'quiz') { if (derniere !== 'quiz') Q = { i: 0, score: 0, rep: null }; p = pageQuiz(); }
   if (!p) { p = pageHall(); nav = 'hall'; }
   if (h === 'contenu') { main.focus(); return; }
   main.innerHTML = p.html;

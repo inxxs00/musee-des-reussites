@@ -263,6 +263,15 @@ window.MUSEE = {
       simple: "Ce musée est ouvert à tout le monde. Et tu es là." }
   ],
 
+  quiz: [
+    { q: "En quelle année a-t-on publié la première image d'un trou noir ?", choix: ["2009", "2019", "2024"], bon: 1, oeuvre: "trou-noir" },
+    { q: "Combien de pays ont adopté l'Accord de Paris en 2015 ?", choix: ["50", "120", "195"], bon: 2, oeuvre: "accord-paris" },
+    { q: "À quoi servent les ciseaux génétiques CRISPR-Cas9 ?", choix: ["Couper l'ADN à un endroit précis", "Photographier des galaxies", "Prévoir la météo"], bon: 0, oeuvre: "crispr" },
+    { q: "Contre quelle maladie l'OMS a-t-elle recommandé un premier vaccin en 2021 ?", choix: ["La grippe", "Le paludisme", "La rougeole"], bon: 1, oeuvre: "vaccin-paludisme" },
+    { q: "Quel âge avait Malala Yousafzai quand elle a reçu le prix Nobel de la paix ?", choix: ["17 ans", "25 ans", "32 ans"], bon: 0, oeuvre: "malala" },
+    { q: "En 2024, quelle part de l'humanité utilise Internet selon l'UIT ?", choix: ["Environ un tiers", "Environ deux tiers", "Presque tout le monde"], bon: 1, oeuvre: "internet-pour-tous" }
+  ],
+
   visite: [
     { cible: "hall", titre: "Bienvenue au musée",
       texte: "Bienvenue au musée des réussites de l'Humanité. Nous allons parcourir vingt ans de progrès réels, de 2006 à 2026, puis imaginer les vingt prochaines années. Appuie sur Suivant quand tu es prêt ou prête." },
