@@ -111,7 +111,7 @@ function pageHall() {
       <p class="surtitre">Nuit de l'Info 2026</p>
       <h1 tabindex="-1">Musée des réussites <span>de l'Humanité.</span></h1>
       <p class="hero-sous">Vingt ans de progrès réels, de 2006 à 2026, chacun avec sa source. Puis vingt ans de réussites imaginées, jusqu'en 2046.</p>
-      <div class="btns hero-btns"><a class="btn btn-plein" href="#visite-1">${ico('ondes')}Commencer la visite</a><a class="lien" href="#frise">Voir la frise <span aria-hidden="true">›</span></a></div>
+      <div class="btns hero-btns"><a class="btn btn-plein" href="#musee-3d">${ico('reseau')}Entrer dans le musée en 3D</a><a class="btn" href="#visite-1">${ico('ondes')}Visite guidée à voix haute</a><a class="lien" href="#frise">Voir la frise <span aria-hidden="true">›</span></a></div>
       <dl class="chiffres">${chiffre(M.oeuvres.length, 'œuvres réelles')}${chiffre(nbSources, 'sources officielles')}${chiffre(M.futur.length, 'œuvres imaginées')}${chiffre(M.visite.length, 'étapes de visite guidée')}</dl>
     </div></section>
 
@@ -243,6 +243,7 @@ function pageOeuvre(id) {
           <span class="aide-3d">Glisse sur la sculpture pour la faire tourner.</span>
         </div></div>
       <div class="oeuvre-texte">
+        ${depuis3D ? '<p><a class="btn btn-plein" href="#musee-3d">← Retour au musée en 3D</a></p>' : ''}
         <p class="fil"><a href="#hall">Hall</a> / ${fiction ? '<a href="#futur">Aile du futur</a>' : `<a href="#salle-${s.id}">Salle ${esc(s.nom)}</a>`}</p>
         <div class="meta"><span class="pastille">${esc(o.date || o.annee)}</span>${fiction ? '<span class="pastille">Fiction, œuvre imaginée</span>' : ''}</div>
         <h1 tabindex="-1">${esc(o.titre)}</h1>
@@ -405,6 +406,86 @@ main.addEventListener('click', e => {
   annoncer(`« ${o.titre} » a été retirée.`);
 });
 
+/* ---------- Musée en 3D ---------- */
+let depuis3D = false;
+function pageMusee3D() {
+  const et = ETAPES();
+  return { titre: 'Musée en 3D', html: `<div class="immersif" id="immersif">
+    <div class="imm-scene" id="imm-scene"></div>
+    <div class="imm-haut">
+      <a class="imm-btn" href="#hall">← Quitter</a>
+      <p class="imm-lieu" id="imm-lieu" aria-live="polite">Hall d'accueil</p>
+      <canvas class="imm-carte" id="imm-carte" width="168" height="168" aria-hidden="true"></canvas>
+    </div>
+    <nav class="imm-salles" aria-label="Aller directement à une salle">
+      <button type="button" class="imm-puce" data-aller="-1" style="--c:#fff"><span aria-hidden="true"></span>Hall</button>
+      ${et.map((e, i) => `<button type="button" class="imm-puce" data-aller="${i}" style="--c:var(--vif-${e.id})"><span aria-hidden="true"></span>${esc(e.id === 'futur' ? 'Futur' : e.nom.split(' ')[0])}</button>`).join('')}
+    </nav>
+    <section class="imm-oeuvre" id="imm-oeuvre" hidden aria-live="polite" aria-label="Œuvre devant toi">
+      <span class="imm-date" id="imm-date"></span><h2 id="imm-titre"></h2><p id="imm-texte"></p>
+      <div class="btns"><button type="button" class="imm-btn" data-imm="lire">Écouter <kbd>L</kbd></button><button type="button" class="imm-btn imm-plein" data-imm="ouvrir">Ouvrir la fiche <kbd>E</kbd></button></div>
+    </section>
+    <div class="imm-joy" id="imm-joy" aria-hidden="true"><span></span></div>
+    <p class="imm-reprendre" id="imm-reprendre" hidden>Clique sur la scène pour regarder avec la souris. Échap pour libérer la souris.</p>
+    <div class="imm-accueil" id="imm-accueil"><div class="imm-carte-accueil">
+      <p class="surtitre">Visite libre</p>
+      <h1 tabindex="-1">Entre dans le musée.</h1>
+      <p>Un hall, six portes, six salles. Approche-toi d'une sculpture pour lire son cartel.</p>
+      <ul class="imm-touches">
+        <li><span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>↑</kbd><kbd>↓</kbd></span>Marcher</li>
+        <li><span>Souris, <kbd>←</kbd><kbd>→</kbd></span>Regarder, tourner</li>
+        <li><span><kbd>Maj</kbd></span>Marcher plus vite</li>
+        <li><span><kbd>E</kbd> · <kbd>L</kbd></span>Ouvrir la fiche · Écouter</li>
+        <li class="tactile"><span>Joystick, glisser</span>Sur téléphone : marcher, regarder</li>
+      </ul>
+      <p class="imm-erreur" id="imm-erreur" hidden>Ton navigateur ne peut pas afficher la 3D. Le musée classique contient exactement les mêmes œuvres.</p>
+      <div class="btns"><button type="button" class="btn btn-plein" id="imm-entrer" disabled>Chargement du musée…</button><a class="lien" href="#hall">Préférer le musée classique <span aria-hidden="true">›</span></a></div>
+    </div></div>
+  </div>` };
+}
+let ctrl3D = null;
+function lancer3D() {
+  const zone = main.querySelector('#imm-scene'); if (!zone) return;
+  const ent = main.querySelector('#imm-entrer');
+  const echec = () => { main.querySelector('#imm-erreur').hidden = false; ent.textContent = 'Indisponible'; };
+  charger3D().then(() => window.Musee3D || new Promise((ok, ko) => { const e = document.createElement('script'); e.src = 'musee3d.js'; e.onload = ok; e.onerror = ko; document.body.appendChild(e); }))
+    .then(() => document.fonts ? Promise.race([document.fonts.load('700 40px "Atkinson Hyperlegible"'), new Promise(r => setTimeout(r, 1500))]) : 0)
+    .then(() => {
+      if (!main.contains(zone) || !window.Musee3D || !window.Sculpture) return echec();
+      const et = ETAPES(), accueil = main.querySelector('#imm-accueil');
+      ctrl3D = window.Musee3D.monter(zone, {
+        salles: et.map(e => ({ ...e, oeuvres: e.os })), txt,
+        mouvement: bouge,
+        verrouPossible: () => accueil.hidden,
+        verrou: v => { const r = main.querySelector('#imm-reprendre'); if (r) r.hidden = v || !matchMedia('(pointer:fine)').matches || !accueil.hidden ? true : false; },
+        carte: main.querySelector('#imm-carte'), joystick: main.querySelector('#imm-joy'),
+        lieu: i => { const nom = i < 0 ? "Hall d'accueil" : (et[i].id === 'futur' ? 'Aile du futur, fiction' : 'Salle ' + et[i].nom); const l = main.querySelector('#imm-lieu'); if (l) l.textContent = nom; main.querySelectorAll('[data-aller]').forEach(b => b.setAttribute('aria-current', String(+b.dataset.aller === i))); },
+        proche: o => {
+          const z = main.querySelector('#imm-oeuvre'); if (!z) return;
+          z.hidden = !o; z.oeuvre = o;
+          if (o) { main.querySelector('#imm-date').textContent = (o.date || o.annee) + (o.salle ? '' : ' · Fiction'); main.querySelector('#imm-titre').textContent = o.titre; main.querySelector('#imm-texte').textContent = premiere(txt(o)); }
+        },
+        ouvrir: o => { depuis3D = true; if (document.pointerLockElement) document.exitPointerLock(); stopVoix(); location.hash = 'oeuvre-' + o.id; },
+        lire: o => parler(`${o.titre}. ${o.date || o.annee}. ${o.salle ? '' : 'Fiction. '}${txt(o)}`, null, 'imm')
+      });
+      if (!ctrl3D) return echec();
+      ent.disabled = false; ent.textContent = 'Entrer';
+    }).catch(echec);
+}
+main.addEventListener('click', e => {
+  if (e.target.closest('#imm-entrer')) {
+    const acc = main.querySelector('#imm-accueil'); acc.hidden = true;
+    if (matchMedia('(pointer:fine)').matches && ctrl3D && ctrl3D.canvas.requestPointerLock) { const p = ctrl3D.canvas.requestPointerLock(); if (p && p.catch) p.catch(() => {}); }
+    main.querySelector('#imm-lieu').focus?.();
+    annoncer("Tu es dans le hall d'accueil. Utilise les flèches pour marcher, ou les boutons de salle.");
+    return;
+  }
+  const b = e.target.closest('[data-aller]');
+  if (b && ctrl3D) { ctrl3D.aller(+b.dataset.aller); main.querySelector('#imm-accueil').hidden = true; return; }
+  const c = e.target.closest('[data-imm]');
+  if (c) { const o = main.querySelector('#imm-oeuvre').oeuvre; if (!o) return; if (c.dataset.imm === 'lire') parler(`${o.titre}. ${txt(o)}`, null, 'imm'); else { depuis3D = true; stopVoix(); location.hash = 'oeuvre-' + o.id; } }
+});
+
 function pageSources() {
   const n = M.oeuvres.reduce((a, o) => a + o.sources.length, 0);
   return {
@@ -512,17 +593,21 @@ function rendre(focus = true) {
   else if (h === 'visite' || h.startsWith('visite-')) { p = pageVisite(+h.split('-')[1] || 1); nav = 'visite'; }
   else if (h === 'futur') p = pageFutur();
   else if (h === 'sources') p = pageSources();
+  else if (h === 'musee-3d') p = pageMusee3D();
   else if (h === 'quiz') { if (derniere !== 'quiz') Q = { i: 0, score: 0, rep: null }; p = pageQuiz(); }
   if (!p) { p = pageHall(); nav = 'hall'; }
   if (h === 'contenu') { main.focus(); return; }
   main.innerHTML = p.html;
   document.title = p.titre + ' | Musée des réussites';
   document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.documentElement.classList.toggle('plein-ecran', h === 'musee-3d');
+  if (h !== 'musee-3d') { ctrl3D = null; if (window.Musee3D) window.Musee3D.demonter(); if (!h.startsWith('oeuvre-')) depuis3D = false; }
   majBoutonsVoix();
   scene3D = null;
   troisD();
   initHall();
   revelations();
+  if (h === 'musee-3d') lancer3D();
   if (focus && derniere !== h) {
     if (enLecture && !(nav === 'visite' && auto)) stopVoix();
     window.scrollTo(0, 0);
