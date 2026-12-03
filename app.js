@@ -35,7 +35,7 @@ function appliquer() {
 }
 
 document.querySelectorAll('input[name=taille]').forEach(i => i.addEventListener('change', () => { P.taille = i.value; sauver(); appliquer(); }));
-document.querySelectorAll('input[name=theme]').forEach(i => i.addEventListener('change', () => { P.theme = i.value; sauver(); appliquer(); }));
+document.querySelectorAll('input[name=theme]').forEach(i => i.addEventListener('change', () => { P.theme = i.value; sauver(); appliquer(); rendre(false); }));
 $('#opt-simple').addEventListener('change', e => { P.simple = e.target.checked; sauver(); appliquer(); rendre(false); annoncer(P.simple ? 'Langage simple activé.' : 'Langage simple désactivé.'); });
 $('#opt-espace').addEventListener('change', e => { P.espace = e.target.checked; sauver(); appliquer(); });
 $('#opt-mouvement').addEventListener('change', e => { P.mouvement = e.target.checked; sauver(); appliquer(); });
@@ -124,7 +124,7 @@ function pageHall() {
 function cartel(o, fiction) {
   const c = fiction ? 'futur' : o.salle;
   return `<li><article class="cartel" style="${cvar(c)}">
-    <div class="cartel-oeuvre">${ico(o.icone)}${fiction ? '<span class="badge-fiction">Fiction</span>' : ''}</div>
+    <div class="cartel-oeuvre" data-ic="${o.icone}">${ico(o.icone)}${fiction ? '<span class="badge-fiction">Fiction</span>' : ''}</div>
     <div class="cartel-corps"><span class="date">${esc(o.date || o.annee)}</span>
     <h3><a href="#oeuvre-${o.id}">${esc(o.titre)}</a></h3>
     <p>${esc(premiere(txt(o)))}</p></div></article></li>`;
@@ -159,7 +159,13 @@ function pageOeuvre(id) {
   return {
     titre: o.titre,
     html: `<div class="wrap" style="${cvar(c)}"><div class="oeuvre">
-      <div class="tableau" role="img" aria-label="Pictogramme : ${esc(o.titre)}">${ico(o.icone)}</div>
+      <div class="vitrine"><div class="tableau" data-ic="${o.icone}" role="img" aria-label="Sculpture : ${esc(o.titre)}">${ico(o.icone)}</div>
+        <div class="btns commandes-3d" hidden>
+          <button type="button" class="btn" data-3d="gauche" aria-label="Tourner la sculpture vers la gauche">↺</button>
+          <button type="button" class="btn" data-3d="pause" aria-pressed="false">Rotation</button>
+          <button type="button" class="btn" data-3d="droite" aria-label="Tourner la sculpture vers la droite">↻</button>
+          <span class="aide-3d">Glisse sur la sculpture pour la faire tourner.</span>
+        </div></div>
       <div class="oeuvre-texte">
         <p class="fil"><a href="#hall">Hall</a> / ${fiction ? '<a href="#futur">Aile du futur</a>' : `<a href="#salle-${s.id}">Salle ${esc(s.nom)}</a>`}</p>
         <div class="meta"><span class="pastille">${esc(o.date || o.annee)}</span>${fiction ? '<span class="pastille">Fiction, œuvre imaginée</span>' : ''}</div>
@@ -217,8 +223,8 @@ function pageVisite(n) {
   const k = Math.min(Math.max(1, n || 1), M.visite.length), e = M.visite[k - 1];
   let ap = '';
   const cible = e.cible.startsWith('oeuvre-') ? trouve(e.cible.slice(7)) : null;
-  if (cible) ap = `<div class="apercu" style="${cvar(cible.salle)}"><div class="cartel-oeuvre">${ico(cible.icone)}</div><div class="cartel-corps"><span class="date">${esc(cible.date)}</span><h2 style="font-size:1.2rem;margin:0">${esc(cible.titre)}</h2><a class="btn" href="#oeuvre-${cible.id}" style="align-self:flex-start;margin-top:.6rem">Voir la fiche complète</a></div></div>`;
-  else ap = `<div class="apercu" style="${cvar(e.cible === 'futur' ? 'futur' : 'numerique')}"><div class="cartel-oeuvre">${ico(e.cible === 'futur' ? 'fusee' : e.cible === 'frise' ? 'reseau' : 'accessibilite')}</div><div class="cartel-corps"><a class="btn" href="#${e.cible}" style="align-self:flex-start">Ouvrir : ${esc(e.titre)}</a></div></div>`;
+  if (cible) ap = `<div class="apercu" style="${cvar(cible.salle)}"><div class="cartel-oeuvre" data-ic="${cible.icone}">${ico(cible.icone)}</div><div class="cartel-corps"><span class="date">${esc(cible.date)}</span><h2 style="font-size:1.2rem;margin:0">${esc(cible.titre)}</h2><a class="btn" href="#oeuvre-${cible.id}" style="align-self:flex-start;margin-top:.6rem">Voir la fiche complète</a></div></div>`;
+  else ap = `<div class="apercu" style="${cvar(e.cible === 'futur' ? 'futur' : 'numerique')}"><div class="cartel-oeuvre" data-ic="${e.cible === 'futur' ? 'fusee' : e.cible === 'frise' ? 'reseau' : 'accessibilite'}">${ico(e.cible === 'futur' ? 'fusee' : e.cible === 'frise' ? 'reseau' : 'accessibilite')}</div><div class="cartel-corps"><a class="btn" href="#${e.cible}" style="align-self:flex-start">Ouvrir : ${esc(e.titre)}</a></div></div>`;
   textesALire['etape'] = `Étape ${k}. ${e.titre}. ${e.texte}`;
   return {
     titre: 'Visite guidée, étape ' + k, k,
@@ -313,6 +319,25 @@ main.addEventListener('click', e => {
   annoncer(document.title.split(' | ')[0]);
 });
 
+/* ---------- 3D ---------- */
+function troisD() {
+  const S = window.Sculpture; if (!S) return;
+  const t = main.querySelector('.tableau[data-ic]');
+  if (t) {
+    if (S.monter(t, t.dataset.ic)) {
+      const c = main.querySelector('.commandes-3d'); c.hidden = false;
+      majPause();
+    }
+  } else S.demonter();
+  requestAnimationFrame(() => S.vignettes(main));
+}
+function majPause() { const b = main.querySelector('[data-3d=pause]'); if (b) { const on = window.Sculpture.enRotation(); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Arrêter la rotation' : 'Lancer la rotation'; } }
+main.addEventListener('click', e => {
+  const b = e.target.closest('[data-3d]'); if (!b) return;
+  const S = window.Sculpture, k = b.dataset['3d'];
+  if (k === 'gauche') S.tourner(-Math.PI / 4); else if (k === 'droite') S.tourner(Math.PI / 4); else { S.basculer(); majPause(); }
+});
+
 /* ---------- Routeur ---------- */
 let derniere = '';
 function rendre(focus = true) {
@@ -333,6 +358,7 @@ function rendre(focus = true) {
   document.title = p.titre + ' | Musée des réussites';
   document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   majBoutonsVoix();
+  troisD();
   if (focus && derniere !== h) {
     if (enLecture && !(nav === 'visite' && auto)) stopVoix();
     window.scrollTo(0, 0);
