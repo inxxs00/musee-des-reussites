@@ -1,6 +1,7 @@
 /* Pictogrammes dessinés pour le musée (licence libre, voir LICENSE).
    Grille 48 x 48, trait = currentColor. */
 window.ICONES = {
+  marteau: '<path d="M27 17L12 32a3.5 3.5 0 0 0 5 5l15-15"/><path d="M22 12l6-5 13 13-5 6-5-5-4 4-4-4 4-4z"/>',
   jeton: '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><path d="M24 7v5M24 36v5M7 24h5M36 24h5M12 12l3.5 3.5M32.5 32.5L36 36M36 12l-3.5 3.5M15.5 32.5L12 36"/>',
   de: '<rect x="9" y="9" width="30" height="30" rx="7"/><circle cx="17" cy="17" r="2.2" class="plein"/><circle cx="31" cy="17" r="2.2" class="plein"/><circle cx="24" cy="24" r="2.2" class="plein"/><circle cx="17" cy="31" r="2.2" class="plein"/><circle cx="31" cy="31" r="2.2" class="plein"/>',
   ruban: '<circle cx="20" cy="22" r="12"/><circle cx="20" cy="22" r="5"/><path d="M30 29l12 6v5L28 33"/>',

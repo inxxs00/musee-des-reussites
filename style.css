@@ -435,19 +435,12 @@ fieldset[disabled] .choix-l{cursor:default}
 :root[data-theme=contrast] .ex-bas{background:#000;border:2px solid #fff}
 
 /* ---------- Récit : souvenirs du futur ---------- */
-.souvenirs{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin:1.6rem 0 0}
-.souvenirs a{display:inline-flex;align-items:center;gap:.75rem;color:inherit;text-decoration:none;min-height:52px;padding:.45rem 1.1rem .45rem .5rem;border-radius:999px;background:var(--card);box-shadow:var(--ombre);transition:transform .25s var(--doux),box-shadow .25s}
-.souvenirs a:hover{transform:translateY(-2px);box-shadow:var(--ombre-fort)}
-.souv-txt{font-size:.95rem;color:var(--muted)}.souv-txt strong{color:var(--ink)}
-.puces{display:flex}
-.puce{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;margin-left:-9px;border:2px dashed color-mix(in srgb,var(--muted) 55%,transparent);background:var(--card);color:color-mix(in srgb,var(--muted) 60%,transparent);position:relative}
-.puce:first-child{margin-left:0}
-.puce svg{width:18px;height:18px}
-.puce.ok{border:3px solid var(--card);background:var(--vif-futur);color:#1a0014;box-shadow:inset 0 0 0 2px rgba(255,255,255,.55),0 0 0 1px color-mix(in srgb,var(--futur) 40%,transparent)}
-.puce.ok::after{content:"";position:absolute;inset:3px;border-radius:50%;border:2px dotted rgba(255,255,255,.7)}
-.souv-jetons svg{width:30px;height:30px;color:#b8860b}
-:root[data-theme=dark] .souv-jetons svg{color:#ffd23d}
-.souv-jetons strong{color:var(--ink)}.souv-jetons span{color:var(--muted);font-size:.95rem}
+.souvenirs{margin:1.1rem 0 0;font-size:.95rem;display:flex;justify-content:center}
+.souvenirs a{display:inline-flex;align-items:center;gap:.6rem;color:var(--muted);text-decoration:none}
+.souvenirs a:hover{color:var(--ink)}
+.puces{display:inline-flex;gap:5px}
+.puces i{width:9px;height:9px;border-radius:50%;border:1.5px solid color-mix(in srgb,var(--muted) 70%,transparent)}
+.puces i.ok{background:var(--vif-futur);border-color:var(--vif-futur)}
 .cartel.efface .cartel-corps p:not(.efface-note),.cartel.efface h3{filter:blur(3px);opacity:.55;transition:filter .5s,opacity .5s}
 .cartel.efface:hover .cartel-corps p,.cartel.efface:hover h3,.cartel.efface:focus-within .cartel-corps p,.cartel.efface:focus-within h3{filter:none;opacity:1}
 .cartel.efface .cartel-oeuvre{opacity:.6}
@@ -646,5 +639,30 @@ fieldset[disabled] .choix-l{cursor:default}
 @media (max-width:560px){.res,.res-zero{grid-template-columns:1fr}.chances .duo{grid-template-columns:1fr}.prefs-ia div{grid-template-columns:6.5rem 1fr 5.5rem}.choix-duel .btn{min-width:120px}}
 @media (min-width:1101px){.nav a{padding:0 .62rem}}
 @media (max-width:1100px) and (min-width:721px){.btn-a11y span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}.btn-a11y{padding:.3rem}}
-.puce:not(.ok) svg{display:none}
-.puce:not(.ok)::before{content:"?";font-weight:700;font-size:.85rem}
+
+/* ---------- Casse-musée (défi Casse-site) ---------- */
+.casse-ui{position:fixed;inset:0;z-index:9998;cursor:none;touch-action:none}
+.casse-ui canvas{position:absolute;inset:0;width:100%;height:100%}
+:root.casse-en-jeu{overflow:hidden}
+.casse-hud{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:center;gap:1.4rem;padding:0 1rem;background:rgba(10,10,12,.86);backdrop-filter:blur(8px);color:#f5f5f7;font-size:.95rem;cursor:default;flex-wrap:wrap}
+.casse-hud b{color:#ffd23d}
+.casse-titre{font-weight:700;letter-spacing:.04em;text-transform:uppercase;font-size:.8rem;color:#ffd23d}
+.casse-hud [data-k=vies]{color:#ff6b5e;letter-spacing:.15em}
+.casse-souv{color:#ff9ce0}
+.casse-quitter{font:inherit;font-size:.85rem;color:#f5f5f7;background:transparent;border:1px solid #555;border-radius:999px;padding:.2rem .8rem;cursor:pointer}
+.casse-quitter kbd{font:inherit;opacity:.6;margin-left:.3rem}
+.casse-aide{position:absolute;left:50%;bottom:110px;transform:translateX(-50%);margin:0;padding:.6rem 1.1rem;border-radius:999px;background:rgba(10,10,12,.86);color:#f5f5f7;font-size:.95rem;text-align:center;max-width:min(92vw,640px);transition:opacity .4s;pointer-events:none}
+.casse-aide.cache{opacity:0}
+.casse-toast{position:absolute;left:50%;top:60px;transform:translateX(-50%);padding:.55rem 1.1rem;border-radius:999px;background:#111;color:#f5f5f7;border:2px solid var(--c);box-shadow:0 0 24px color-mix(in srgb,var(--c) 60%,transparent);animation:casse-toast 2.6s var(--doux) forwards;white-space:nowrap;max-width:92vw;overflow:hidden;text-overflow:ellipsis}
+.casse-toast strong{color:var(--c);margin-right:.4rem}.casse-toast span{opacity:.7;margin-left:.3rem}
+@keyframes casse-toast{0%{opacity:0;transform:translate(-50%,-10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.casse-fin{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,520px);padding:2rem;border-radius:var(--r);background:var(--card);color:var(--ink);box-shadow:var(--ombre-fort);text-align:center;cursor:default}
+.casse-fin h2{font-size:clamp(1.6rem,4vw,2.2rem);letter-spacing:-.02em;margin:0 0 .5rem}
+.casse-fin .btns{justify-content:center}
+.casse-morale{color:var(--muted)}
+.casse-cassee{visibility:hidden!important}
+.casse-fissure{filter:contrast(1.1) saturate(calc(1 - var(--fissure,0)*.6));animation:casse-secoue .25s;outline:2px dashed color-mix(in srgb,currentColor 50%,transparent);outline-offset:2px}
+@keyframes casse-secoue{25%{transform:translateX(-3px) rotate(-1deg)}75%{transform:translateX(3px) rotate(1deg)}}
+.casse-debris{transition:none!important}
+.casse-mot{display:inline}
+.casse-fissure.casse-mot{outline:none;text-decoration:underline wavy color-mix(in srgb,currentColor 60%,transparent)}

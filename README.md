@@ -46,3 +46,7 @@ Tout le contenu est dans `data.js` (salles, œuvres, sources, fiction, étapes d
 ## Défi « All in sur l'expérience utilisateur » (casino)
 
 La **Table du Temps** (`#table`) : jetons de mémoire gagnés en visitant, roulette de 37 cases (les 36 œuvres réelles et le zéro, l'aile du futur) que l'IA pipe selon tes goûts en montrant pourquoi, et duel « Avant ou après ? » contre Ada, une croupière IA qui bluffe. L'IA (`ia.js`) tourne dans le navigateur : TF-IDF, échantillonnage de Thompson, Elo. Aucun argent réel. Détails, références et easter eggs : [GUIDE-JURY.md](GUIDE-JURY.md).
+
+## Défi « Casse-site » : Casse-musée
+
+Un casse-briques dont les briques sont la page elle-même (mots, boutons, menu, cartes, modèles 3D). Casser une œuvre libère son souvenir, à rattraper avec la raquette. Bouton marteau dans l'en-tête, ou lien direct `#casser`. Détails : [DEFI-CASSE-SITE.md](DEFI-CASSE-SITE.md).

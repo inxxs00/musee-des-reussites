@@ -122,13 +122,8 @@ function pageHall() {
       <p class="surtitre">Nuit de l'Info 2026 · 20<sup>e</sup> édition</p>
       <h1 tabindex="-1">Musée des réussites <span>de l'Humanité.</span></h1>
       <p class="hero-sous">Une obscure IA t'a projeté en 2046. Tu en es revenu avec des souvenirs du futur, qui s'effacent déjà. Les voici : vingt ans de progrès réels, de 2006 à 2026, chacun avec sa source. Puis vingt ans de réussites imaginées, jusqu'en 2046.</p>
-      <div class="souvenirs">
-        <a class="souv-lien" href="#futur" aria-label="Souvenirs du futur sauvés : ${sauves} sur ${M.futur.length}. Voir l'aile du futur.">
-          <span class="puces" aria-hidden="true">${M.futur.map(o => `<span class="puce${vus.has(o.id) ? ' ok' : ''}" title="${vus.has(o.id) ? esc(o.titre) : 'Souvenir à sauver'}">${vus.has(o.id) ? ico(o.icone) : ''}</span>`).join('')}</span>
-          <span class="souv-txt"><strong>${sauves} sur ${M.futur.length}</strong> souvenirs du futur sauvés</span></a>
-        <a class="souv-jetons" href="#table">${ico('jeton')}<span><strong>${C ? C.jetons : 10}</strong> jetons de mémoire</span><span aria-hidden="true">›</span></a>
-      </div>
       <div class="btns hero-btns"><a class="btn btn-plein" href="#musee-3d">${ico('reseau')}Entrer dans le musée en 3D</a><a class="btn" href="#visite-1">${ico('ondes')}Visite guidée à voix haute</a><a class="lien" href="#frise">Voir la frise <span aria-hidden="true">›</span></a></div>
+      <p class="souvenirs"><a href="#futur"><span class="puces" aria-hidden="true">${M.futur.map(o => `<i class="${vus.has(o.id) ? 'ok' : ''}"></i>`).join('')}</span>${sauves} souvenir${sauves > 1 ? 's' : ''} du futur sauvé${sauves > 1 ? 's' : ''} sur ${M.futur.length}<span aria-hidden="true"> ›</span></a></p>
       <dl class="chiffres">${chiffre(M.oeuvres.length, 'œuvres réelles')}${chiffre(nbSources, 'sources officielles')}${chiffre(M.futur.length, 'œuvres imaginées')}${chiffre(M.visite.length, 'étapes de visite guidée')}</dl>
     </div></section>
 
@@ -747,6 +742,7 @@ function rendre(focus = true) {
   else if (h === 'ephemere') p = pageEphemere();
   else if (h === 'quiz') { if (derniere !== 'quiz') Q = { i: 0, score: 0, rep: null }; p = pageQuiz(); }
   else if (h === 'table') p = C.pageTable();
+  else if (h === 'casser') { p = pageHall(); nav = 'hall'; }
   if (!p) { p = C.page404(); nav = ''; }
   if (h === 'contenu') { main.focus(); return; }
   main.innerHTML = p.html;
@@ -763,6 +759,7 @@ function rendre(focus = true) {
   if (h === 'musee-3d') lancer3D();
   if (h === 'ephemere') lancerMinuteur();
   if (h === 'table') C.apres();
+  if (h === 'casser') { history.replaceState(null, '', '#hall'); derniere = 'hall'; setTimeout(() => Casse.lancer(), 900); }
   if (focus && derniere !== h) {
     if (enLecture && !(nav === 'visite' && auto)) stopVoix();
     window.scrollTo(0, 0);
@@ -785,6 +782,8 @@ function recompenser(h) {
 }
 window.addEventListener('hashchange', () => rendre(true));
 IA.charger(M.oeuvres);
+Casse.installer({ bouge, annoncer, voir, trouve, son: t => C.son(t), gagner: (...a) => C.gagner(...a), majHall: () => rendre(false) });
+document.getElementById('btn-casse').addEventListener('click', () => Casse.lancer());
 C = Casino.installer({ M, esc, ico, trouve, tous, cvar, txt, premiere, vus, voir, annoncer, parler, bouge, salle, nomLieu, main, rendre, troisD, sonsActifs: () => P.sons });
 document.querySelectorAll('[data-i]').forEach(g => g.innerHTML = I[g.dataset.i] || '');
 appliquer();
