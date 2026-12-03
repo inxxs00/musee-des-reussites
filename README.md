@@ -42,3 +42,7 @@ Tout le contenu est dans `data.js` (salles, œuvres, sources, fiction, étapes d
 - **Le récit** : une IA t'a projeté en 2046, tes souvenirs du futur s'effacent. Les œuvres de l'aile du futur restent floues tant que tu ne les as pas ouvertes ; une jauge dans le hall compte les souvenirs sauvés.
 - **Collection insolite** (`#salle-insolite`) : six réussites réelles et inattendues, chacune avec son modèle 3D, avec leurs sources (graphène et ruban adhésif, joueurs de Foldit, steak cultivé, cœur de Pluton, sauvetage de Tham Luang, hélicoptère Ingenuity).
 - **Exposition éphémère** (`#ephemere`) : « Nées en décembre », quatre réussites des collections nées en décembre, réunies le temps de la Nuit, avec un compte à rebours jusqu'au lever du soleil, puis une lettre (fiction) de 2046 aux Nuitudiants.
+
+## Défi « All in sur l'expérience utilisateur » (casino)
+
+La **Table du Temps** (`#table`) : jetons de mémoire gagnés en visitant, roulette de 37 cases (les 36 œuvres réelles et le zéro, l'aile du futur) que l'IA pipe selon tes goûts en montrant pourquoi, et duel « Avant ou après ? » contre Ada, une croupière IA qui bluffe. L'IA (`ia.js`) tourne dans le navigateur : TF-IDF, échantillonnage de Thompson, Elo. Aucun argent réel. Détails, références et easter eggs : [GUIDE-JURY.md](GUIDE-JURY.md).

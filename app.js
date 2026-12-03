@@ -18,7 +18,7 @@ const tous = () => [...M.oeuvres].sort((a, b) => a.annee - b.annee);
 const trouve = id => M.oeuvres.find(o => o.id === id) || M.futur.find(o => o.id === id);
 
 /* ---------- Préférences ---------- */
-const DEF = { taille: '1', theme: 'auto', simple: false, espace: false, mouvement: false, vitesse: 1 };
+const DEF = { taille: '1', theme: 'auto', simple: false, espace: false, mouvement: false, vitesse: 1, sons: true };
 let P = { ...DEF };
 try { P = { ...DEF, ...JSON.parse(localStorage.getItem('musee-prefs') || '{}') }; } catch (e) {}
 const sauver = () => { try { localStorage.setItem('musee-prefs', JSON.stringify(P)); } catch (e) {} };
@@ -36,6 +36,7 @@ function appliquer() {
   $('#opt-simple').checked = P.simple;
   $('#opt-espace').checked = P.espace;
   $('#opt-mouvement').checked = P.mouvement;
+  $('#opt-sons').checked = P.sons;
   $('#opt-vitesse').value = P.vitesse;
   $('#out-vitesse').textContent = '×' + Number(P.vitesse).toFixed(1).replace('.', ',');
 }
@@ -45,6 +46,7 @@ document.querySelectorAll('input[name=theme]').forEach(i => i.addEventListener('
 $('#opt-simple').addEventListener('change', e => { P.simple = e.target.checked; sauver(); appliquer(); rendre(false); annoncer(P.simple ? 'Langage simple activé.' : 'Langage simple désactivé.'); });
 $('#opt-espace').addEventListener('change', e => { P.espace = e.target.checked; sauver(); appliquer(); });
 $('#opt-mouvement').addEventListener('change', e => { P.mouvement = e.target.checked; sauver(); appliquer(); revelations(); });
+$('#opt-sons').addEventListener('change', e => { P.sons = e.target.checked; sauver(); if (P.sons && C) C.son('jeton'); });
 $('#opt-vitesse').addEventListener('input', e => { P.vitesse = Number(e.target.value); sauver(); appliquer(); });
 $('#btn-test-voix').addEventListener('click', () => parler('Bonjour, je suis la voix du musée des réussites.'));
 
@@ -87,6 +89,7 @@ main.addEventListener('click', e => {
   const cle = b.dataset.lire;
   if (enLecture === cle) { stopVoix(); return; }
   const t = textesALire[cle]; if (t) parler(t, null, cle);
+  if (cle === 'oeuvre' && location.hash.startsWith('#oeuvre-')) IA.signal(location.hash.slice(8), 1.5);
 });
 let textesALire = {};
 
@@ -119,7 +122,12 @@ function pageHall() {
       <p class="surtitre">Nuit de l'Info 2026 · 20<sup>e</sup> édition</p>
       <h1 tabindex="-1">Musée des réussites <span>de l'Humanité.</span></h1>
       <p class="hero-sous">Une obscure IA t'a projeté en 2046. Tu en es revenu avec des souvenirs du futur, qui s'effacent déjà. Les voici : vingt ans de progrès réels, de 2006 à 2026, chacun avec sa source. Puis vingt ans de réussites imaginées, jusqu'en 2046.</p>
-      <p class="souvenirs"><a href="#futur"><span class="jauge" aria-hidden="true"><i style="width:${Math.round(sauves / M.futur.length * 100)}%"></i></span>Souvenirs du futur sauvés : ${sauves} sur ${M.futur.length}<span aria-hidden="true"> ›</span></a></p>
+      <div class="souvenirs">
+        <a class="souv-lien" href="#futur" aria-label="Souvenirs du futur sauvés : ${sauves} sur ${M.futur.length}. Voir l'aile du futur.">
+          <span class="puces" aria-hidden="true">${M.futur.map(o => `<span class="puce${vus.has(o.id) ? ' ok' : ''}" title="${vus.has(o.id) ? esc(o.titre) : 'Souvenir à sauver'}">${vus.has(o.id) ? ico(o.icone) : ''}</span>`).join('')}</span>
+          <span class="souv-txt"><strong>${sauves} sur ${M.futur.length}</strong> souvenirs du futur sauvés</span></a>
+        <a class="souv-jetons" href="#table">${ico('jeton')}<span><strong>${C ? C.jetons : 10}</strong> jetons de mémoire</span><span aria-hidden="true">›</span></a>
+      </div>
       <div class="btns hero-btns"><a class="btn btn-plein" href="#musee-3d">${ico('reseau')}Entrer dans le musée en 3D</a><a class="btn" href="#visite-1">${ico('ondes')}Visite guidée à voix haute</a><a class="lien" href="#frise">Voir la frise <span aria-hidden="true">›</span></a></div>
       <dl class="chiffres">${chiffre(M.oeuvres.length, 'œuvres réelles')}${chiffre(nbSources, 'sources officielles')}${chiffre(M.futur.length, 'œuvres imaginées')}${chiffre(M.visite.length, 'étapes de visite guidée')}</dl>
     </div></section>
@@ -141,10 +149,11 @@ function pageHall() {
     </div></section>
 
     <section class="section-expos"><div class="wrap">
-      <div class="section-tete revele"><p class="surtitre">Collections et expositions</p><h2>Ce qu'on n'attendait pas.</h2><p>Une collection permanente d'objets insolites, et une exposition qui ne dure qu'une nuit.</p></div>
+      <div class="section-tete revele"><p class="surtitre">Collections et expositions</p><h2>Ce qu'on n'attendait pas.</h2><p>Une collection d'objets insolites, une exposition qui ne dure qu'une nuit, et une salle de jeux pour découvrir le musée autrement.</p></div>
       <div class="expos">
         <a class="expo revele" href="#salle-insolite" style="${cvar('insolite')}">${ico('ruban')}<span class="surtitre">Collection permanente</span><strong>Collection insolite</strong><span>${parSalle('insolite').length} réussites inattendues : ruban adhésif, jeu vidéo, steak de laboratoire, hélicoptère martien.</span></a>
         <a class="expo expo-eph revele" href="#ephemere" style="${cvar('insolite')}">${ico('cible')}<span class="surtitre">Exposition éphémère</span><strong>${esc(M.ephemere.titre)}</strong><span>${M.ephemere.oeuvres.length} réussites nées en décembre, réunies le temps d'une nuit. Ferme au lever du soleil.</span></a>
+        <a class="expo expo-table revele" href="#table">${ico('jeton')}<span class="surtitre">Salle de jeux · aucun argent réel</span><strong>La Table du Temps</strong><span>Mise tes jetons de mémoire : une roulette que l'IA pipe selon tes goûts, et Ada, une croupière qui bluffe.</span></a>
       </div>
     </div></section>
 
@@ -167,6 +176,7 @@ function pageHall() {
 }
 
 /* Vitrine du hall : l'étape au centre de l'écran choisit la sculpture */
+let C = null; /* casino, installé au démarrage */
 let scene3D = null, vis3D = null, verrou = 0, obsEtapes = null;
 const bouge = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !P.mouvement;
 function choisirSalle(id, force) {
@@ -647,7 +657,8 @@ main.addEventListener('submit', e => {
     const er = main.querySelector('#erreur-quiz'); er.hidden = false;
     main.querySelector('input[name=rq]').focus(); annoncer('Choisis une réponse.'); return;
   }
-  Q.rep = +v.value; if (Q.rep === M.quiz[Q.i].bon) Q.score++;
+  Q.rep = +v.value; if (Q.rep === M.quiz[Q.i].bon) { Q.score++; C.gagner(2, 'bonne réponse au quiz'); }
+  if (Q.i + 1 === M.quiz.length) setTimeout(() => C.gagner(5, 'quiz terminé', 'quiz-fini'), 1500);
   rendre(false);
   const b = main.querySelector('[data-quiz=suite]'); if (b) b.focus();
 });
@@ -735,7 +746,8 @@ function rendre(focus = true) {
   else if (h === 'salle-insolite') { p = pageSalle('insolite'); nav = 'insolite'; }
   else if (h === 'ephemere') p = pageEphemere();
   else if (h === 'quiz') { if (derniere !== 'quiz') Q = { i: 0, score: 0, rep: null }; p = pageQuiz(); }
-  if (!p) { p = pageHall(); nav = 'hall'; }
+  else if (h === 'table') p = C.pageTable();
+  if (!p) { p = C.page404(); nav = ''; }
   if (h === 'contenu') { main.focus(); return; }
   main.innerHTML = p.html;
   document.title = p.titre + ' | Musée des réussites';
@@ -750,16 +762,30 @@ function rendre(focus = true) {
   revelations();
   if (h === 'musee-3d') lancer3D();
   if (h === 'ephemere') lancerMinuteur();
+  if (h === 'table') C.apres();
   if (focus && derniere !== h) {
     if (enLecture && !(nav === 'visite' && auto)) stopVoix();
     window.scrollTo(0, 0);
     const t = main.querySelector('h1'); if (t) t.focus({ preventScroll: true });
     annoncer(p.titre);
     if (nav === 'visite' && auto) lireEtape();
+    recompenser(h);
   }
   derniere = h;
 }
+/* Jetons de mémoire gagnés en visitant (une seule fois par découverte), et signal d'intérêt pour l'IA */
+function recompenser(h) {
+  const o = h.startsWith('oeuvre-') && trouve(h.slice(7));
+  setTimeout(() => {
+    if (o) { if (o.salle) IA.signal(o.id, 1); C.gagner(o.salle ? 1 : 3, o.salle ? 'nouvelle œuvre découverte' : 'souvenir du futur sauvé', 'vu-' + o.id); }
+    else if (h === 'visite-' + M.visite.length) C.gagner(5, 'visite guidée terminée', 'visite-fin');
+    else if (h === 'frise') C.gagner(2, 'galerie de la frise visitée', 'frise');
+    else if (h === 'musee-3d') C.gagner(2, 'entrée dans le musée 3D', 'musee-3d');
+  }, 1200);
+}
 window.addEventListener('hashchange', () => rendre(true));
+IA.charger(M.oeuvres);
+C = Casino.installer({ M, esc, ico, trouve, tous, cvar, txt, premiere, vus, voir, annoncer, parler, bouge, salle, nomLieu, main, rendre, troisD, sonsActifs: () => P.sons });
 document.querySelectorAll('[data-i]').forEach(g => g.innerHTML = I[g.dataset.i] || '');
 appliquer();
 rendre(false);

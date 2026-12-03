@@ -1,6 +1,8 @@
 /* Pictogrammes dessinés pour le musée (licence libre, voir LICENSE).
    Grille 48 x 48, trait = currentColor. */
 window.ICONES = {
+  jeton: '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><path d="M24 7v5M24 36v5M7 24h5M36 24h5M12 12l3.5 3.5M32.5 32.5L36 36M36 12l-3.5 3.5M15.5 32.5L12 36"/>',
+  de: '<rect x="9" y="9" width="30" height="30" rx="7"/><circle cx="17" cy="17" r="2.2" class="plein"/><circle cx="31" cy="17" r="2.2" class="plein"/><circle cx="24" cy="24" r="2.2" class="plein"/><circle cx="17" cy="31" r="2.2" class="plein"/><circle cx="31" cy="31" r="2.2" class="plein"/>',
   ruban: '<circle cx="20" cy="22" r="12"/><circle cx="20" cy="22" r="5"/><path d="M30 29l12 6v5L28 33"/>',
   burger: '<path d="M8 20c0-7 7-11 16-11s16 4 16 11Z"/><path d="M7 26h34"/><path d="M9 31c4 2 6-2 10 0s6-2 10 0 6-2 10 0"/><path d="M9 34h30v2a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4Z"/>',
   grotte: '<path d="M4 40c3-16 9-30 20-30s17 14 20 30"/><path d="M14 40c1-8 5-15 10-15s9 7 10 15"/><path d="M4 40h40"/><circle cx="24" cy="32" r="2"/>',
