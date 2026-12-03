@@ -98,6 +98,8 @@ function annoncer(m) { const a = $('#annonce'); a.textContent = ''; setTimeout((
 const ETAPES = () => [...M.salles.map((s, i) => ({ id: s.id, nom: s.nom, icone: s.icone, num: 'Salle ' + (i + 1), intro: s.intro, os: parSalle(s.id), lien: '#salle-' + s.id, entrer: 'Entrer dans la salle' })),
   { id: 'futur', nom: 'Aile du futur', icone: 'fusee', num: '2027 à 2046, fiction', intro: "Des réussites qu'on peut espérer. Imaginées, rayées et marquées « Fiction » partout.", os: M.futur, lien: '#futur', entrer: "Visiter l'aile du futur" }];
 let salleActive = 'sante';
+/* Œuvre exposée pour chaque salle dans la vitrine du hall */
+const VEDETTE = { sante: 'arn-messager', climat: 'accord-paris', espace: 'james-webb', numerique: 'alphago', societe: 'droits-handicap', futur: 'f-mars' };
 function pageHall() {
   const n = id => parSalle(id).length;
   const piece = (s, i) => `<a class="piece" style="grid-area:${s.id};${cvar(s.id)}" href="#salle-${s.id}">
@@ -123,13 +125,13 @@ function pageHall() {
     </div></section>
 
     <section class="vitrine-salles" aria-labelledby="titre-salles"><div class="wrap">
-      <div class="vs-tete revele"><p class="surtitre">Cinq salles et une aile du futur</p><h2 id="titre-salles">Chaque réussite devient une sculpture.</h2>
-        <p>Fais défiler ou choisis une couleur. Glisse sur la sculpture pour la faire tourner.</p></div>
+      <div class="vs-tete revele"><p class="surtitre">Cinq salles et une aile du futur</p><h2 id="titre-salles">Chaque réussite devient un objet en 3D.</h2>
+        <p>Fais défiler ou choisis une couleur. Glisse sur le modèle pour le voir sous tous les angles.</p></div>
       <div class="vs-grille">
         <div class="vs-scene">
-          <div class="tableau scene-hall" data-ic="${act.icone}" style="--c:var(--vif-${act.id})" role="img" aria-label="Sculpture : ${esc(act.nom)}">${ico(act.icone)}</div>
+          <div class="tableau scene-hall" data-ic="${act.icone}" data-id="${VEDETTE[act.id]}" style="--c:var(--vif-${act.id})" role="img" aria-label="Modèle 3D : ${esc(trouve(VEDETTE[act.id]).titre)}">${ico(act.icone)}</div>
           <div class="pastilles" role="group" aria-label="Choisir une salle">${et.map(e => `<button type="button" class="pastille-salle" data-salle="${e.id}" aria-pressed="${e.id === act.id}" style="--c:var(--vif-${e.id})"><span class="rond" aria-hidden="true"></span><span>${esc(e.id === 'futur' ? 'Futur' : e.nom.split(' ')[0])}</span></button>`).join('')}</div>
-          <p class="vs-legende" id="vs-legende">${esc(act.nom)}, ${act.os.length} œuvres</p>
+          <p class="vs-legende" id="vs-legende">${esc(act.nom)} · ${esc(trouve(VEDETTE[act.id]).titre)}</p>
         </div>
         <div class="vs-etapes">${et.map(e => `<article class="vs-etape${e.id === act.id ? ' actif' : ''}" id="etape-${e.id}" data-salle="${e.id}" style="--c:var(--vif-${e.id})">
           <p class="vs-num">${esc(e.num)}</p><h3>${esc(e.nom)}</h3><p>${esc(e.intro)}</p>
@@ -142,7 +144,7 @@ function pageHall() {
       <div class="section-tete revele"><p class="surtitre">Collections et expositions</p><h2>Ce qu'on n'attendait pas.</h2><p>Une collection permanente d'objets insolites, et une exposition qui ne dure qu'une nuit.</p></div>
       <div class="expos">
         <a class="expo revele" href="#salle-insolite" style="${cvar('insolite')}">${ico('ruban')}<span class="surtitre">Collection permanente</span><strong>Collection insolite</strong><span>${parSalle('insolite').length} réussites inattendues : ruban adhésif, jeu vidéo, steak de laboratoire, hélicoptère martien.</span></a>
-        <a class="expo expo-eph revele" href="#ephemere" style="${cvar('insolite')}">${ico('cible')}<span class="surtitre">Exposition éphémère</span><strong>Vingt Nuits de l'Info</strong><span>De 2007 à 2026. Ferme au lever du soleil.</span></a>
+        <a class="expo expo-eph revele" href="#ephemere" style="${cvar('insolite')}">${ico('cible')}<span class="surtitre">Exposition éphémère</span><strong>${esc(M.ephemere.titre)}</strong><span>${M.ephemere.oeuvres.length} réussites nées en décembre, réunies le temps d'une nuit. Ferme au lever du soleil.</span></a>
       </div>
     </div></section>
 
@@ -172,13 +174,15 @@ function choisirSalle(id, force) {
   if (!e || !t || (id === salleActive && !force)) return;
   salleActive = id;
   t.style.setProperty('--c', `var(--vif-${id})`);
-  t.setAttribute('aria-label', 'Sculpture : ' + e.nom);
-  t.dataset.ic = e.icone;
+  const ved = trouve(VEDETTE[id]);
+  t.setAttribute('aria-label', 'Modèle 3D : ' + ved.titre);
+  t.dataset.ic = e.icone; t.dataset.id = ved.id;
   if (!t.classList.contains('en-3d')) { const sv = t.querySelector('svg'); if (sv) sv.outerHTML = ico(e.icone); }
   main.querySelectorAll('.pastille-salle').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.salle === id)));
   main.querySelectorAll('.vs-etape').forEach(a => a.classList.toggle('actif', a.dataset.salle === id));
-  main.querySelector('#vs-legende').textContent = `${e.nom}, ${e.os.length} œuvres`;
-  if (scene3D && t.classList.contains('en-3d')) scene3D.changer(e.icone, getComputedStyle(t).color);
+  main.querySelector('#vs-legende').textContent = `${e.nom} · ${ved.titre}`;
+  if (vis3D) vis3D.changer(ved.id, getComputedStyle(t).color);
+  else if (scene3D && t.classList.contains('en-3d')) scene3D.changer(e.icone, getComputedStyle(t).color);
 }
 function initHall() {
   if (obsEtapes) obsEtapes.disconnect();
@@ -215,7 +219,7 @@ function revelations() {
 function cartel(o, fiction) {
   const c = fiction ? 'futur' : o.salle, efface = fiction && !vus.has(o.id);
   return `<li><article class="cartel${efface ? ' efface' : ''}" style="${cvar(c)}">
-    <div class="cartel-oeuvre" data-ic="${o.icone}">${ico(o.icone)}${fiction ? '<span class="badge-fiction">Fiction</span>' : ''}</div>
+    <div class="cartel-oeuvre" data-ic="${o.icone}" data-id="${o.id}">${ico(o.icone)}${fiction ? '<span class="badge-fiction">Fiction</span>' : ''}</div>
     <div class="cartel-corps"><span class="date">${esc(o.date || o.annee)}</span>
     <h3><a href="#oeuvre-${o.id}">${esc(o.titre)}</a></h3>
     <p>${esc(premiere(txt(o)))}</p>${efface ? `<p class="efface-note">${ico('ondes')}Souvenir qui s'efface : ouvre-le pour le sauver.</p>` : ''}</div></article></li>`;
@@ -316,7 +320,7 @@ function pageVisite(n) {
   const k = Math.min(Math.max(1, n || 1), M.visite.length), e = M.visite[k - 1];
   let ap = '';
   const cible = e.cible.startsWith('oeuvre-') ? trouve(e.cible.slice(7)) : null;
-  if (cible) ap = `<div class="apercu" style="${cvar(cible.salle)}"><div class="cartel-oeuvre" data-ic="${cible.icone}">${ico(cible.icone)}</div><div class="cartel-corps"><span class="date">${esc(cible.date)}</span><h2 style="font-size:1.2rem;margin:0">${esc(cible.titre)}</h2><a class="btn" href="#oeuvre-${cible.id}" style="align-self:flex-start;margin-top:.6rem">Voir la fiche complète</a></div></div>`;
+  if (cible) ap = `<div class="apercu" style="${cvar(cible.salle)}"><div class="cartel-oeuvre" data-ic="${cible.icone}" data-id="${cible.id}">${ico(cible.icone)}</div><div class="cartel-corps"><span class="date">${esc(cible.date)}</span><h2 style="font-size:1.2rem;margin:0">${esc(cible.titre)}</h2><a class="btn" href="#oeuvre-${cible.id}" style="align-self:flex-start;margin-top:.6rem">Voir la fiche complète</a></div></div>`;
   else ap = `<div class="apercu" style="${cvar(e.cible === 'futur' ? 'futur' : 'numerique')}"><div class="cartel-oeuvre" data-ic="${e.cible === 'futur' ? 'fusee' : e.cible === 'frise' ? 'reseau' : 'accessibilite'}">${ico(e.cible === 'futur' ? 'fusee' : e.cible === 'frise' ? 'reseau' : 'accessibilite')}</div><div class="cartel-corps"><a class="btn" href="#${e.cible}" style="align-self:flex-start">Ouvrir : ${esc(e.titre)}</a></div></div>`;
   textesALire['etape'] = `Étape ${k}. ${e.titre}. ${e.texte}`;
   return {
@@ -555,7 +559,7 @@ main.addEventListener('click', e => {
   if (c) { const o = examen ? examen.oeuvre : main.querySelector('#imm-oeuvre').oeuvre; if (!o) return; if (c.dataset.imm === 'examiner') { examiner(o); return; } if (c.dataset.imm === 'lire') parler(`${o.titre}. ${txt(o)}`, null, 'imm'); else { depuis3D = true; stopVoix(); location.hash = 'oeuvre-' + o.id; } }
 });
 
-/* ---------- Exposition éphémère : les vingt Nuits de l'Info ---------- */
+/* ---------- Exposition éphémère : une nuit seulement ---------- */
 let minuteur = null;
 const deux = n => String(n).padStart(2, '0');
 function texteCompte() {
@@ -565,32 +569,27 @@ function texteCompte() {
   return `Fermeture au lever du soleil, dans ${j ? j + ' j ' : ''}${h} h ${deux(m)} min ${deux(s % 60)} s`;
 }
 function pageEphemere() {
-  const E = M.ephemere, max = Math.max(...E.nuits.map(n => n.participants || 0));
-  const total = E.nuits.reduce((a, n) => a + (n.participants || 0), 0);
-  textesALire['ephemere'] = "Exposition éphémère : vingt Nuits de l'Info. " + E.nuits.map(n => `${n.annee} : ${n.theme}.`).join(' ');
+  const E = M.ephemere, os = E.oeuvres.map(trouve).filter(Boolean).sort((a, b) => a.annee - b.annee);
+  textesALire['ephemere'] = `Exposition éphémère : ${E.titre}. ${E.intro} ` + os.map(o => `${o.date}. ${o.titre}.`).join(' ');
   return {
     titre: 'Exposition éphémère',
     html: `<div class="eph-tete" style="${cvar('insolite')}"><div class="wrap">
       <p class="fil"><a href="#hall">Hall</a> / Exposition éphémère</p>
       <p class="surtitre">Exposition éphémère · une seule nuit</p>
-      <h1 tabindex="-1">Vingt Nuits de l'Info</h1>
-      <p>Pour la 20<sup>e</sup> édition, le musée expose l'endroit où il est né : vingt nuits blanches, de 2007 à 2026. Plus de ${total.toLocaleString('fr-FR')} participants sur les dix-neuf premières.</p>
+      <h1 tabindex="-1">${esc(E.titre)}</h1>
+      <p>${esc(E.intro)}</p>
       <p class="compte" id="eph-compte">${texteCompte()}</p>
       <div class="btns">${boutonLire('ephemere')}</div>
     </div></div>
     <div class="wrap">
-      <ol class="eph-liste" style="${cvar('insolite')}">${E.nuits.map(n => `<li class="${n.participants ? '' : 'maintenant'}"><span class="an">${n.annee}</span><div>
-        <p class="theme">${esc(n.theme)}</p>
-        ${n.participants ? `<p class="nb">${n.participants.toLocaleString('fr-FR')} participants · ${n.equipes} équipes</p><span class="barre" aria-hidden="true"><i style="width:${(n.participants / max * 100).toFixed(1)}%"></i></span>` : '<p class="nb">En ce moment, cette nuit.</p>'}
-      </div></li>`).join('')}</ol>
-      <p class="source-eph">Source : <a href="${esc(E.source.url)}" rel="noopener" target="_blank">${esc(E.source.nom)}<span class="sr"> (nouvel onglet)</span></a></p>
+      <ul class="cartels eph-cartels">${os.map(o => cartel(o)).join('')}</ul>
       <section class="lettre" aria-labelledby="titre-lettre" style="${cvar('futur')}">
         <span class="badge-fiction">Fiction</span>
         <h2 id="titre-lettre">Lettre de 2046 aux Nuitudiants</h2>
         <p>Nuitudiantes, Nuitudiants de 2026,</p>
-        <p>Je vous écris depuis 2046. D'ici, je vois ce que vous ne voyez pas encore : beaucoup des réussites de ce musée ont commencé petit. Un ruban adhésif. Un jeu vidéo. Une équipe qui ne voulait pas abandonner. Une nuit blanche entre amis.</p>
-        <p>Ce que vous construisez cette nuit compte. Faites-le ouvert, faites-le accessible, faites-le ensemble. Et n'oubliez pas de vous amuser.</p>
-        <p class="signe">Une ancienne Nuitudiante, vingt ans plus tard.</p>
+        <p>Je vous écris depuis 2046. D'ici, je vois ce que vous ne voyez pas encore : beaucoup des réussites de ce musée ont commencé petit. Un ruban adhésif. Un jeu vidéo. Une équipe qui ne voulait pas abandonner.</p>
+        <p>Les innovations de demain seront peut-être les vôtres. Faites-les ouvertes, accessibles, et ensemble.</p>
+        <p class="signe">Une visiteuse du musée, en 2046.</p>
       </section>
     </div>`
   };
@@ -681,7 +680,7 @@ function troisD() {
   if (t && t.dataset.id && window.Modeles && Modeles.a(t.dataset.id)) {
     S.demonter(); scene3D = null;
     t.querySelectorAll('svg').forEach(x => x.remove()); t.classList.add('en-3d');
-    vis3D = Modeles.visionneuse(t, t.dataset.id, { couleur: getComputedStyle(t).getPropertyValue('--v').trim() || '#fff', calme: () => !bouge(), surAuto: majPause });
+    vis3D = Modeles.visionneuse(t, t.dataset.id, { couleur: getComputedStyle(t).color || '#fff', calme: () => !bouge(), surAuto: majPause });
     if (vis3D) { const c = main.querySelector('.commandes-3d'); if (c) c.hidden = false; majPause(); }
   } else if (t) {
     S.demonter();
@@ -691,9 +690,25 @@ function troisD() {
       majPause();
     }
   } else { S.demonter(); scene3D = null; }
-  requestAnimationFrame(() => S.vignettes(main));
+  requestAnimationFrame(() => { S.vignettes(main); vignettesModeles(); });
 }
 
+/* Vignettes des cartes : vrais modèles 3D, une image par image d'écran pour ne pas bloquer la page */
+function vignettesModeles() {
+  if (!window.Modeles) return;
+  const els = [...main.querySelectorAll('[data-id]:not(.tableau)')].filter(el => Modeles.a(el.dataset.id));
+  const suite = () => {
+    const el = els.shift(); if (!el) return;
+    if (document.contains(el)) {
+      try {
+        const url = Modeles.vignette(el.dataset.id, getComputedStyle(el).color);
+        if (url) { let img = el.querySelector('img.vignette'); if (!img) { img = document.createElement('img'); img.className = 'vignette'; img.alt = ''; el.prepend(img); } img.src = url; el.classList.add('en-3d', 'modele'); }
+      } catch (e) { return; }
+    }
+    requestAnimationFrame(suite);
+  };
+  requestAnimationFrame(suite);
+}
 function majPause() { const b = main.querySelector('[data-3d=pause]'); if (b) { const on = vis3D ? vis3D.auto : window.Sculpture.enRotation(); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Arrêter la rotation' : 'Lancer la rotation'; } }
 main.addEventListener('click', e => {
   const b = e.target.closest('[data-3d]'); if (!b) return;

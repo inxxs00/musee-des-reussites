@@ -21,32 +21,12 @@ window.MUSEE = {
       intro: "Hasards heureux, savants un peu fous et aventures humaines : des réussites qu'on n'attendait pas." }
   ],
 
-  /* Exposition éphémère : les vingt Nuits de l'Info (source : nuitdelinfo.com) */
+  /* Exposition éphémère : ouverte une seule nuit de décembre, jusqu'au lever du soleil */
   ephemere: {
+    titre: "Nées en décembre",
     fin: "2026-12-04T08:01:00+01:00",
-    source: { nom: "La Nuit de l'Info, site officiel", url: "https://www.nuitdelinfo.com/" },
-    nuits: [
-      { annee: 2007, theme: "Le défi d'une nuit, un projet de folie, votre seul ennui : le lever du soleil", participants: 202, equipes: 23 },
-      { annee: 2008, theme: "Nuit « sociable », communicante et innovante !", participants: 231, equipes: 33 },
-      { annee: 2009, theme: "Réseau social de récupération et valorisation des déchets informatiques", participants: 584, equipes: 79 },
-      { annee: 2010, theme: "L'organisation du covoiturage au sein d'une communauté universitaire", participants: 1012, equipes: 115 },
-      { annee: 2011, theme: "Réseau social, quand tu t'offres à nous !", participants: 1361, equipes: 144 },
-      { annee: 2012, theme: "Promotion et valorisation du patrimoine culturel français", participants: 2113, equipes: 203 },
-      { annee: 2013, theme: "Y-commerce, le commerce pour vous et par vous", participants: 2853, equipes: 294 },
-      { annee: 2014, theme: "La Nuit au service de l'humanité", participants: 2913, equipes: 337 },
-      { annee: 2015, theme: "Urgences et réseaux sociaux", participants: 2847, equipes: 366 },
-      { annee: 2016, theme: "Venir en aide aux réfugiés", participants: 3064, equipes: 392 },
-      { annee: 2017, theme: "En route pour la fête !", participants: 3325, equipes: 462 },
-      { annee: 2018, theme: "L'assistance numérique d'un explorateur en conditions extrêmes", participants: 4027, equipes: 554 },
-      { annee: 2019, theme: "Augmenter le pouvoir d'agir des étudiant·e·s en situation de précarité", participants: 4185, equipes: 528 },
-      { annee: 2020, theme: "Suivre l'activité des surfeurs et l'exposition à leur milieu", participants: 1352, equipes: 232 },
-      { annee: 2021, theme: "L'informatique à l'aide de l'histoire des sauvetages en mer", participants: 3546, equipes: 527 },
-      { annee: 2022, theme: "SexInfo, la prévention par le jeu", participants: 4615, equipes: 695 },
-      { annee: 2023, theme: "Faire face au changement climatique : le vrai du faux", participants: 5578, equipes: 806 },
-      { annee: 2024, theme: "Et si l'océan était un corps humain ?", participants: 6027, equipes: 904 },
-      { annee: 2025, theme: "Le village numérique résistant : comment les établissements scolaires peuvent tenir tête aux Big Tech ?", participants: 6635, equipes: 989 },
-      { annee: 2026, theme: "La 20e édition : le musée des réussites de l'Humanité. Ce musée en est une réponse.", participants: null, equipes: null }
-    ]
+    intro: "Le temps d'une nuit de décembre, le musée réunit quatre réussites de ses collections nées, elles aussi, en décembre. Un accord pour le climat, un télescope lancé le jour de Noël, une convention pour les droits de chacun, un accord pour la nature.",
+    oeuvres: ["droits-handicap", "accord-paris", "james-webb", "biodiversite"]
   },
 
   oeuvres: [

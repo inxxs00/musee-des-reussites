@@ -40,5 +40,5 @@ Tout le contenu est dans `data.js` (salles, œuvres, sources, fiction, étapes d
 ## Selon le sujet 2026
 
 - **Le récit** : une IA t'a projeté en 2046, tes souvenirs du futur s'effacent. Les œuvres de l'aile du futur restent floues tant que tu ne les as pas ouvertes ; une jauge dans le hall compte les souvenirs sauvés.
-- **Collection insolite** (`#salle-insolite`) : six réussites réelles et inattendues, avec leurs sources (graphène et ruban adhésif, joueurs de Foldit, steak cultivé, cœur de Pluton, sauvetage de Tham Luang, hélicoptère Ingenuity).
-- **Exposition éphémère** (`#ephemere`) : les vingt Nuits de l'Info, de 2007 à 2026, avec un compte à rebours jusqu'au lever du soleil, puis une lettre (fiction) de 2046 aux Nuitudiants.
+- **Collection insolite** (`#salle-insolite`) : six réussites réelles et inattendues, chacune avec son modèle 3D, avec leurs sources (graphène et ruban adhésif, joueurs de Foldit, steak cultivé, cœur de Pluton, sauvetage de Tham Luang, hélicoptère Ingenuity).
+- **Exposition éphémère** (`#ephemere`) : « Nées en décembre », quatre réussites des collections nées en décembre, réunies le temps de la Nuit, avec un compte à rebours jusqu'au lever du soleil, puis une lettre (fiction) de 2046 aux Nuitudiants.

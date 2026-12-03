@@ -525,6 +525,77 @@ M['f-musee'] = () => {
   return anim(g, t => gens.children.forEach((p, i) => { const a = t * .25 + i * TAU / 10, r = 1.2 + (i % 2) * .12; p.position.set(Math.cos(a) * r, .06, Math.sin(a) * r); }));
 };
 
+/* Collection insolite */
+M['graphene'] = () => {
+  const g = grp(), noir = std(0x2a2d33, { metalness: .6, roughness: .3 }), lien = std(0x6b7380, { metalness: .5, roughness: .3 });
+  const feuille = grp(), a = .16, pts = [];
+  for (let q = -4; q <= 4; q++) for (let r = -4; r <= 4; r++) { if (Math.abs(q + r) > 4) continue; const cx = a * 1.5 * q, cz = a * Math.sqrt(3) * (r + q / 2); for (let k = 0; k < 6; k++) { const an = k * Math.PI / 3; pts.push([cx + Math.cos(an) * a, cz + Math.sin(an) * a]); } }
+  const vus = new Map(); pts.forEach(([x, z]) => { const k = Math.round(x * 100) + ',' + Math.round(z * 100); if (!vus.has(k)) vus.set(k, [x, z]); });
+  const at = [...vus.values()]; at.forEach(([x, z]) => feuille.add(boule(.028, noir, x, 0, z)));
+  for (let i = 0; i < at.length; i++) for (let j = i + 1; j < at.length; j++) { const d = Math.hypot(at[i][0] - at[j][0], at[i][1] - at[j][1]); if (Math.abs(d - a) < .01) feuille.add(baton([at[i][0], 0, at[i][1]], [at[j][0], 0, at[j][1]], .009, lien, 6)); }
+  feuille.position.y = 1.05; feuille.rotation.x = -.35;
+  const rouleau = grp(tour([[.15, -.12], [.32, -.12], [.32, .12], [.15, .12]], std(0xe9d9a6, { roughness: .4, transparent: true, opacity: .9 }), 48), cyl(.15, .15, .24, std(0x8a6b45, { roughness: .8 }), 0, 0, 0, 32));
+  rouleau.rotation.x = Math.PI / 2; rouleau.position.set(-.8, .32, .3);
+  const bande = m(new T.PlaneGeometry(.22, .9), std(0xf3e6b8, { transparent: true, opacity: .75, side: T.DoubleSide, roughness: .3 }), -.45, .35, .3, -Math.PI / 2, 0, -.5);
+  const graphite = m(bosseler(new T.BoxGeometry(.5, .14, .35, 6, 2, 6), .06, 4, 3), std(0x3b3d42, { metalness: .7, roughness: .45, flatShading: true }), .65, .07, .35);
+  return anim(grp(feuille, rouleau, bande, graphite), t => { feuille.position.y = 1.05 + Math.sin(t * 1.2) * .05; feuille.rotation.z = Math.sin(t * .7) * .1; });
+};
+M['foldit'] = () => {
+  const ecran = toile(512, 320, (g, w, h) => { g.fillStyle = '#0d1b2a'; g.fillRect(0, 0, w, h); g.lineWidth = 10; g.lineCap = 'round'; const c = ['#ff7d45', '#ffdb13', '#65cbf3', '#0053d6']; for (let i = 0; i < 4; i++) { g.strokeStyle = c[i]; g.beginPath(); g.moveTo(60 + i * 100, 80); g.bezierCurveTo(120 + i * 90, 260, 40 + i * 110, 40, 140 + i * 95, 240); g.stroke(); } g.fillStyle = '#9fe870'; g.font = '700 40px system-ui,sans-serif'; g.fillText('Score : 9 999', 20, 300); });
+  const pc = grp(boite(1.4, .9, .06, std(0x1b1b1f, { metalness: .5, roughness: .3 }), 0, 1.0, 0), m(new T.PlaneGeometry(1.3, .8), new T.MeshBasicMaterial({ map: ecran, toneMapped: false }), 0, 1.0, .032), cyl(.04, .04, .4, ACIER(), 0, .4, -.05), boite(.5, .03, .3, ACIER(), 0, .2, -.05));
+  const man = grp(boite(.5, .1, .22, std(0x2f3542, { roughness: .4 })), boule(.12, std(0x2f3542, { roughness: .4 }), -.24, -.03, .02, [1, .7, 1.1]), boule(.12, std(0x2f3542, { roughness: .4 }), .24, -.03, .02, [1, .7, 1.1]));
+  [[.15, 0x3fc46c], [.22, 0xff5a4f], [.15, 0x2fb7ff]].forEach(([x, c], i) => man.add(boule(.03, lum(c, .6), x + (i === 1 ? 0 : 0), .06, i === 1 ? .0 : (i ? -.05 : .05))));
+  man.add(cyl(.035, .035, .04, std(0x111111), -.12, .07, 0, 16)); man.position.set(.55, .3, .55); man.rotation.y = -.4;
+  const prot = grp(); const pts = []; for (let i = 0; i <= 60; i++) { const t = i / 60; pts.push(V3(Math.sin(t * 13) * .22 + (t - .5) * .3, .3 + t * .7 + Math.sin(t * 20) * .04, Math.cos(t * 11) * .2)); }
+  prot.add(tube(pts, .035, std(0xffdb13, { roughness: .35 }), 200, 8)); prot.position.set(-.75, .9, .3);
+  return anim(grp(pc, man, prot), t => { prot.rotation.y = t * .8; });
+};
+M['steak-cultive'] = () => {
+  const pain = std(0xd99a4e, { roughness: .6 }), viande = std(0x8c3a2b, { roughness: .8 });
+  const burger = grp(tour([[0, 0], [.48, 0], [.5, .06], [.47, .12], [0, .12]], pain, 40), m(bosseler(new T.CylinderGeometry(.46, .46, .14, 40, 2), .05, 6, 2), viande, 0, .2, 0), m(new T.CylinderGeometry(.5, .5, .015, 40), std(0x6cc24a, { roughness: .6 }), 0, .28, 0), tour([[0, .28], [.48, .29], [.5, .36], [.4, .52], [.2, .58], [0, .59]], pain, 40));
+  for (let i = 0; i < 14; i++) { const a = i * 2.4, r = .12 + (i % 4) * .07; burger.add(m(new T.SphereGeometry(.015, 8, 6), std(0xfff3d6), Math.cos(a) * r, .55 - r * .25, Math.sin(a) * r)); }
+  burger.position.y = .05;
+  const boite = grp(cyl(.55, .55, .06, verre(0xe8f7ff, { opacity: .35 }), 0, .03, 0, 48), m(new T.TorusGeometry(.55, .012, 8, 64), verre(0xffffff, { opacity: .5 }), 0, .06, 0, Math.PI / 2));
+  const tube1 = grp(cyl(.07, .07, .6, verre(0xe8f7ff, { opacity: .3 }), 0, .3, 0, 24), cyl(.06, .06, .35, std(0xd94b62, { transparent: true, opacity: .8, roughness: .2 }), 0, .2, 0, 24), cyl(.075, .075, .06, std(0x2fb7ff), 0, .62, 0, 24));
+  tube1.position.set(.8, 0, -.2);
+  const cells = grp(); for (let i = 0; i < 18; i++) cells.add(boule(.035, std(0xe46a7a, { transparent: true, opacity: .8 }), Math.cos(i) * (.2 + (i % 3) * .1), .75 + (i % 4) * .05, Math.sin(i * 1.3) * .25));
+  cells.position.set(.8, .3, -.2);
+  return anim(grp(boite, burger, tube1, cells), t => { cells.rotation.y = t * .6; cells.children.forEach((c, i) => c.position.y = .1 + ((t * .2 + i / 18) % 1) * .5); });
+};
+M['pluton'] = () => {
+  const tex = toile(512, 256, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#c9a27e'); gr.addColorStop(.5, '#b07d5a'); gr.addColorStop(1, '#8a5a40'); g.fillStyle = gr; g.fillRect(0, 0, w, h); for (let i = 0; i < 300; i++) { g.fillStyle = `rgba(${60 + Math.random() * 60},${40 + Math.random() * 30},30,${Math.random() * .25})`; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, Math.random() * 14, 0, TAU); g.fill(); } g.fillStyle = '#f4ece0'; g.save(); g.translate(w * .5, h * .55); g.scale(1.1, 1); g.beginPath(); g.moveTo(0, 40); g.bezierCurveTo(-70, -10, -60, -70, -15, -50); g.bezierCurveTo(-5, -45, 0, -35, 0, -30); g.bezierCurveTo(5, -45, 40, -75, 70, -40); g.bezierCurveTo(85, -15, 40, 20, 0, 40); g.fill(); g.restore(); });
+  const pl = boule(.6, std(0xffffff, { map: tex, roughness: .9 }), 0, 1.05, 0); pl.rotation.y = -Math.PI / 2;
+  const sonde = grp(boite(.16, .12, .14, OR()), m(new T.CylinderGeometry(.14, .14, .02, 24), std(0xf0f0f0, { metalness: .5, roughness: .3 }), 0, .1, 0), cyl(.03, .03, .16, std(0x333333), -.1, 0, 0, 12, 0, 0, Math.PI / 2));
+  const orb = grp(sonde); orb.position.y = 1.05;
+  const charon = boule(.16, std(0x9a948c, { roughness: .95 }), 0, 0, 0); const orbC = grp(charon); orbC.position.y = 1.05;
+  return anim(grp(pl, orb, orbC), t => { pl.rotation.y = -Math.PI / 2 + t * .2; const a = t * .5; sonde.position.set(Math.cos(a) * 1.0, .35 * Math.sin(a * .5), Math.sin(a) * 1.0); sonde.lookAt(0, 0, 0); charon.position.set(Math.cos(-t * .3 + 2) * .95, -.2, Math.sin(-t * .3 + 2) * .95); });
+};
+M['tham-luang'] = () => {
+  const roche = std(0x6e6259, { roughness: .95, flatShading: true });
+  const voute = m(bosseler(new T.SphereGeometry(1, 40, 24, 0, Math.PI, 0, Math.PI / 2), .12, 2.5, 3), std(0x5a4e46, { roughness: .95, flatShading: true, side: T.DoubleSide, envMapIntensity: .4 }), 0, 0, -.1, 0, Math.PI + .6, 0, [1.1, 1, .8]);
+  const sol = m(bosseler(new T.CylinderGeometry(1.1, 1.15, .18, 48, 3), .04, 3, 1), roche, 0, -.09, 0);
+  const eau = m(new T.CircleGeometry(.85, 48), std(0x2a6f8f, { transparent: true, opacity: .75, roughness: .05, metalness: .2 }), 0, .03, .15, -Math.PI / 2);
+  const corde = tube([[-.9, .5, -.2], [-.4, .35, 0], [.2, .4, .2], [.8, .6, .1]], .012, std(0xffc93c, { roughness: .5 }), 40, 6);
+  const plongeur = grp(m(new T.CapsuleGeometry(.07, .3, 6, 12), std(0x1b1b1f, { roughness: .5 }), 0, 0, 0, 0, 0, Math.PI / 2), cyl(.05, .05, .25, std(0xffd23d, { metalness: .6, roughness: .3 }), 0, .09, 0, 16, 0, 0, Math.PI / 2), boule(.06, std(0x1b1b1f), .22, .02, 0), boule(.035, lum(0xfff2b0, 2.5), .28, .05, 0));
+  plongeur.position.set(0, .12, .2);
+  const groupe = grp(); for (let i = 0; i < 13; i++) { const x = -.55 + (i % 7) * .09, z = -.35 + Math.floor(i / 7) * .12; groupe.add(m(new T.CapsuleGeometry(.025, .07, 4, 8), std([0xff5a4f, 0x2fb7ff, 0xffd23d][i % 3], { roughness: .5 }), x, .37, z)); groupe.add(boule(.025, std(0xe0b48a), x, .46, z)); }
+  const rocher = m(bosseler(new T.IcosahedronGeometry(.28, 2), .15, 3, 5), roche, -.25, .15, -.3);
+  return anim(grp(voute, sol, eau, rocher, groupe, corde, plongeur), t => { plongeur.position.x = Math.sin(t * .5) * .5; plongeur.rotation.y = Math.cos(t * .5) > 0 ? 0 : Math.PI; });
+};
+M['ingenuity'] = () => {
+  const g = grp(), corps = std(0xe0ddd6, { roughness: .4, metalness: .2 }), noir = std(0x1b1b1f, { roughness: .4 }), fibre = std(0x2a2a2a, { roughness: .35, metalness: .3 });
+  g.add(boite(.3, .26, .3, corps, 0, .55, 0)); g.add(boite(.31, .02, .31, OR(), 0, .69, 0));
+  [[1, 1], [1, -1], [-1, 1], [-1, -1]].forEach(([x, z]) => g.add(baton([x * .12, .45, z * .12], [x * .48, 0, z * .48], .012, std(0xcfd3d8, { metalness: .8, roughness: .3 }))));
+  g.add(cyl(.025, .025, .75, ACIER(), 0, 1.05, 0));
+  const pale = (y) => { const p = grp(); [0, Math.PI].forEach(a => p.add(m(new T.BoxGeometry(1.2, .015, .12), fibre, Math.cos(a) * 0, 0, 0, 0, a, 0))); p.position.y = y; return p; };
+  const h1 = pale(.95), h2 = pale(1.1); g.add(h1, h2);
+  g.add(boite(.36, .015, .22, std(0x1c2c5a, { metalness: .5, roughness: .25 }), 0, 1.44, 0)); g.add(cyl(.02, .02, .05, ACIER(), 0, 1.42, 0));
+  g.add(boule(.025, noir, .1, .5, .16));
+  const sol = cyl(1.0, 1.05, .06, std(0xb5552b, { roughness: 1 }), 0, -.03, 0, 48);
+  const pous = grp(); for (let i = 0; i < 20; i++) pous.add(boule(.03, std(0xc8794a, { transparent: true, opacity: .5, roughness: 1, depthWrite: false }), Math.cos(i) * .4, .05, Math.sin(i * 1.7) * .4));
+  const vol = grp(g); return anim(grp(sol, vol, pous), t => { h1.rotation.y = t * 25; h2.rotation.y = -t * 25; vol.position.y = .25 + Math.sin(t * .8) * .2; pous.children.forEach((d, i) => { const k = (t * .4 + i / 20) % 1; d.position.set(Math.cos(i) * (.3 + k * .5), .03 + k * .15, Math.sin(i * 1.7) * (.3 + k * .5)); d.material.opacity = .45 * (1 - k); }); });
+};
+
 /* ---------- Éclairage d'ambiance ---------- */
 const envs = new WeakMap();
 function env(r) {
@@ -534,6 +605,26 @@ function env(r) {
   const p = (w, h, x, y, z, rx, ry, c, k) => { const o = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(c).multiplyScalar(k), side: T.DoubleSide })); o.position.set(x, y, z); o.rotation.set(rx, ry, 0); s.add(o); };
   p(7, 2, 0, 3.4, 0, Math.PI / 2, 0, 0xffffff, 5); p(2.5, 3, -5.9, 1, 0, 0, Math.PI / 2, 0xffe6c8, 3); p(2.5, 3, 5.9, 1, 1, 0, -Math.PI / 2, 0xcfe0ff, 2); p(3, 2, 0, 1.5, -5.9, 0, 0, 0xffffff, 1.6); p(8, 8, 0, -3.4, 0, -Math.PI / 2, 0, 0x6b5a48, .8);
   const t = pm.fromScene(s, .04).texture; pm.dispose(); envs.set(r, t); return t;
+}
+
+/* ---------- Vignettes : image fixe d'un modèle, pour les cartes ---------- */
+let vr = null, vs = null, vc = null, vsocle = null; const vcache = new Map();
+function vignette(id, couleur) {
+  const k = id + '|' + couleur; if (vcache.has(k)) return vcache.get(k);
+  if (!vr) {
+    vr = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); vr.setSize(480, 400, false); vr.setPixelRatio(1);
+    vr.outputEncoding = T.sRGBEncoding; vr.toneMapping = T.ACESFilmicToneMapping; vr.toneMappingExposure = 1.05;
+    vs = new T.Scene(); vs.environment = env(vr); vs.add(new T.HemisphereLight(0xffffff, 0x444450, .35));
+    const d = new T.DirectionalLight(0xffffff, .9); d.position.set(2, 4, 3); vs.add(d);
+    vsocle = grp(m(new T.CylinderGeometry(.62, .66, .1, 64), std(0x1a1b1f, { roughness: .3, metalness: .4 }), 0, -.05, 0), m(new T.TorusGeometry(.64, .008, 6, 96), lum(0xffffff, 1.5), 0, 0, 0, Math.PI / 2));
+    vs.add(vsocle);
+    vc = new T.PerspectiveCamera(32, 480 / 400, .01, 50); vc.position.set(Math.sin(-.6) * 2.9, 1.35, Math.cos(-.6) * 2.9); vc.lookAt(0, .45, 0);
+  }
+  const mod = creer(id); if (!mod) return null;
+  if (mod.userData.anim) mod.userData.anim(1.5);
+  vsocle.children[1].material.color.set(couleur || '#ffffff'); vsocle.children[1].material.emissive.set(couleur || '#ffffff');
+  vs.add(mod); vr.render(vs, vc); const url = vr.domElement.toDataURL('image/png'); vs.remove(mod);
+  vcache.set(k, url); return url;
 }
 
 function creer(id, taille = 1) { const f = M[id]; if (!f) return null; const g = normaliser(f(), taille); g.userData.id = id; return g; }
@@ -547,7 +638,7 @@ function visionneuse(boite, id, opts = {}) {
   s.add(new T.HemisphereLight(0xffffff, 0x444450, .35));
   const d = new T.DirectionalLight(0xffffff, .9); d.position.set(2, 4, 3); s.add(d);
   const socle = m(new T.CylinderGeometry(.62, .66, .1, 64), std(0x1a1b1f, { roughness: .3, metalness: .4 }), 0, -.05, 0); s.add(socle);
-  s.add(m(new T.TorusGeometry(.64, .006, 6, 96), lum(opts.couleur || 0xffffff, 1.5), 0, 0, 0, Math.PI / 2));
+  const anneau = m(new T.TorusGeometry(.64, .006, 6, 96), lum(opts.couleur || 0xffffff, 1.5), 0, 0, 0, Math.PI / 2); s.add(anneau);
   const piv = new T.Group(); s.add(piv);
   let mod = creer(id); if (mod) piv.add(mod);
   const cam = new T.PerspectiveCamera(35, 1, .01, 50);
@@ -578,9 +669,9 @@ function visionneuse(boite, id, opts = {}) {
     zoomer(k) { v.dist = Math.max(1.4, Math.min(5.5, v.dist * k)); },
     basculer() { v.auto = !v.auto; return v.auto; },
     get auto() { return v.auto; },
-    changer(id2) { if (mod) piv.remove(mod); mod = creer(id2); if (mod) piv.add(mod); }
+    changer(id2, c) { if (mod) piv.remove(mod); mod = creer(id2); if (mod) piv.add(mod); if (c) { anneau.material.color.set(c); anneau.material.emissive.set(c); } }
   };
 }
 
-window.Modeles = { a: id => !!M[id], creer, env, visionneuse, liste: () => Object.keys(M) };
+window.Modeles = { a: id => !!M[id], creer, env, visionneuse, vignette, liste: () => Object.keys(M) };
 }
