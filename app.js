@@ -260,9 +260,74 @@ function pageFutur() {
       <p class="fil"><a href="#hall">Hall</a> / Aile du futur</p><h1 tabindex="-1">Aile du futur, 2027 à 2046</h1>
       <p><strong>Tout ici est imaginé.</strong> Ce sont des réussites que l'on peut espérer. Elles ne sont pas réelles et n'ont pas de source.</p></div></div></div>
       <div class="wrap"><ul class="cartels" style="${cvar('futur')}">${M.futur.map(o => cartel(o, true)).join('')}</ul>
-      <div class="bande-cta"><div><h2>Et toi, quelle réussite ajouterais-tu ?</h2><p>Teste d'abord ce que tu as retenu de la visite.</p></div><a class="btn btn-plein" href="#quiz">${ico('cible')}Faire le quiz</a></div></div>`
+      ${blocMesReussites()}
+      <div class="bande-cta"><div><h2>Tu as tout vu ?</h2><p>Teste ce que tu as retenu de la visite.</p></div><a class="btn btn-plein" href="#quiz">${ico('cible')}Faire le quiz</a></div></div>`
   };
 }
+
+/* ---------- Tes réussites imaginées (gardées dans ce navigateur) ---------- */
+const PICTOS = [['fusee', 'Fusée'], ['coeur', 'Cœur'], ['feuille', 'Feuille'], ['planete', 'Planète'], ['puce', 'Puce'], ['mains', 'Mains'], ['livre', 'Livre'], ['soleil', 'Soleil'], ['vague', 'Vague'], ['globe', 'Globe']];
+let mes = [];
+try { mes = JSON.parse(localStorage.getItem('musee-mes-reussites') || '[]').filter(o => o && o.titre); } catch (e) {}
+const sauverMes = () => { try { localStorage.setItem('musee-mes-reussites', JSON.stringify(mes)); } catch (e) {} };
+let brouillon = { titre: '', annee: '2046', texte: '', icone: 'fusee' }, erreursMes = {};
+function blocMesReussites() {
+  const err = k => erreursMes[k] ? `<p class="erreur" id="err-${k}">${esc(erreursMes[k])}</p>` : '';
+  const desc = k => erreursMes[k] ? ` aria-describedby="err-${k}" aria-invalid="true"` : '';
+  const ans = []; for (let a = 2027; a <= 2046; a++) ans.push(`<option value="${a}" ${String(a) === brouillon.annee ? 'selected' : ''}>${a}</option>`);
+  const liste = mes.length ? `<ul class="cartels" style="${cvar('futur')}">${[...mes].sort((a, b) => a.annee - b.annee).map(o => `<li><article class="cartel">
+      <div class="cartel-oeuvre" data-ic="${esc(o.icone)}">${ico(o.icone)}<span class="badge-fiction">Fiction</span></div>
+      <div class="cartel-corps"><span class="date">${esc(o.annee)}, imaginée par toi</span><h3>${esc(o.titre)}</h3><p>${esc(o.texte)}</p>
+      <button type="button" class="btn" data-suppr="${esc(o.id)}" style="align-self:flex-start">Retirer<span class="sr"> : ${esc(o.titre)}</span></button></div></article></li>`).join('')}</ul>` : '';
+  return `<section class="mes-reussites" aria-labelledby="titre-mes" style="${cvar('futur')}">
+    <h2 id="titre-mes">Et toi, quelle réussite ajouterais-tu ?</h2>
+    <p>Imagine une réussite entre 2027 et 2046. Elle s'ajoute à cette salle, marquée « Fiction ». Elle reste seulement dans ton navigateur : personne d'autre ne la voit.</p>
+    ${liste}
+    <form id="form-mes" class="form-mes" novalidate>
+      <div class="champ"><label for="mes-titre">Titre de ta réussite</label>${err('titre')}
+        <input id="mes-titre" name="titre" maxlength="80" required placeholder="Par exemple : L'eau potable pour tout le monde" value="${esc(brouillon.titre)}"${desc('titre')}></div>
+      <div class="champ champ-court"><label for="mes-annee">Année</label>
+        <select id="mes-annee" name="annee">${ans.join('')}</select></div>
+      <div class="champ champ-court"><label for="mes-icone">Pictogramme</label>
+        <select id="mes-icone" name="icone">${PICTOS.map(([v, l]) => `<option value="${v}" ${v === brouillon.icone ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="champ champ-large"><label for="mes-texte">Ce qui change grâce à elle</label>${err('texte')}
+        <textarea id="mes-texte" name="texte" rows="3" maxlength="300" required placeholder="En deux ou trois phrases."${desc('texte')}>${esc(brouillon.texte)}</textarea></div>
+      <div class="btns champ-large"><button type="submit" class="btn btn-plein">${ico('fusee')}Ajouter au musée</button></div>
+    </form></section>`;
+}
+main.addEventListener('input', e => {
+  const f = e.target.form; if (!f || f.id !== 'form-mes') return;
+  brouillon[e.target.name] = e.target.value;
+});
+main.addEventListener('submit', e => {
+  if (e.target.id !== 'form-mes') return;
+  e.preventDefault();
+  const f = e.target, titre = f.titre.value.trim(), texte = f.texte.value.trim();
+  brouillon = { titre: f.titre.value, annee: f.annee.value, texte: f.texte.value, icone: f.icone.value };
+  erreursMes = {};
+  if (!titre) erreursMes.titre = 'Donne un titre à ta réussite.';
+  if (!texte) erreursMes.texte = 'Explique en une phrase ce qui change.';
+  if (erreursMes.titre || erreursMes.texte) {
+    rendre(false);
+    main.querySelector(erreursMes.titre ? '#mes-titre' : '#mes-texte').focus();
+    annoncer(Object.values(erreursMes).join(' '));
+    return;
+  }
+  const o = { id: 'm' + Date.now(), titre, texte, annee: +f.annee.value, icone: PICTOS.some(p => p[0] === f.icone.value) ? f.icone.value : 'fusee' };
+  mes.push(o); sauverMes();
+  brouillon = { titre: '', annee: '2046', texte: '', icone: 'fusee' };
+  rendre(false);
+  const b = main.querySelector(`[data-suppr="${o.id}"]`); if (b) b.closest('article').scrollIntoView({ block: 'center', behavior: P.mouvement ? 'auto' : 'smooth' });
+  main.querySelector('#titre-mes').setAttribute('tabindex', '-1'); main.querySelector('#titre-mes').focus({ preventScroll: true });
+  annoncer(`« ${titre} » a rejoint l'aile du futur.`);
+});
+main.addEventListener('click', e => {
+  const b = e.target.closest('[data-suppr]'); if (!b) return;
+  const o = mes.find(x => x.id === b.dataset.suppr); if (!o) return;
+  mes = mes.filter(x => x !== o); sauverMes(); rendre(false);
+  const t = main.querySelector('#titre-mes'); t.setAttribute('tabindex', '-1'); t.focus();
+  annoncer(`« ${o.titre} » a été retirée.`);
+});
 
 function pageSources() {
   const n = M.oeuvres.reduce((a, o) => a + o.sources.length, 0);
@@ -296,17 +361,22 @@ function pageQuiz() {
     <p class="fil">Quiz de fin de visite, question ${Q.i + 1} sur ${n}</p>
     <form id="form-quiz"><fieldset ${rep !== null ? 'disabled' : ''}><legend><h1 tabindex="-1">${esc(q.q)}</h1></legend>
       <div class="choix">${q.choix.map((x, j) => `<label class="choix-l ${rep !== null && j === q.bon ? 'bon' : ''} ${rep === j && j !== q.bon ? 'faux' : ''}"><input type="radio" name="rq" value="${j}" ${rep === j ? 'checked' : ''}><span>${esc(x)}</span>${rep !== null && j === q.bon ? '<b>Bonne réponse</b>' : ''}${rep === j && j !== q.bon ? '<b>Ta réponse</b>' : ''}</label>`).join('')}</div></fieldset>
+      <p class="erreur" id="erreur-quiz" hidden>Choisis une réponse avant de valider.</p>
       ${rep === null ? `<div class="btns">${boutonLire('quiz')}<button type="submit" class="btn btn-plein">Valider</button></div>` : ''}
     </form>
-    <div id="retour-quiz" aria-live="polite">${rep !== null ? `<p class="texte"><strong>${rep === q.bon ? 'Bravo !' : 'Raté.'}</strong> ${esc(premiere(o.texte))}</p>
+    <div id="retour-quiz" aria-live="polite">${rep !== null ? `<p class="texte"><strong>${rep === q.bon ? 'Bravo !' : 'Raté.'}</strong> ${esc(premiere(txt(o)))}</p>
       <div class="btns"><a class="btn" href="#oeuvre-${o.id}">Revoir l'œuvre</a><button type="button" class="btn btn-plein" data-quiz="suite">${Q.i + 1 < n ? 'Question suivante' : 'Voir mon score'}</button></div>` : ''}</div>
     </div></div>` };
 }
+main.addEventListener('change', e => { if (e.target.name === 'rq') { const er = main.querySelector('#erreur-quiz'); if (er) er.hidden = true; } });
 main.addEventListener('submit', e => {
   if (e.target.id !== 'form-quiz') return;
   e.preventDefault();
   const v = e.target.querySelector('input[name=rq]:checked');
-  if (!v) { annoncer('Choisis une réponse.'); return; }
+  if (!v) {
+    const er = main.querySelector('#erreur-quiz'); er.hidden = false;
+    main.querySelector('input[name=rq]').focus(); annoncer('Choisis une réponse.'); return;
+  }
   Q.rep = +v.value; if (Q.rep === M.quiz[Q.i].bon) Q.score++;
   rendre(false);
   const b = main.querySelector('[data-quiz=suite]'); if (b) b.focus();
@@ -320,8 +390,21 @@ main.addEventListener('click', e => {
 });
 
 /* ---------- 3D ---------- */
+/* three.js (600 Ko) n'est chargé qu'à la première page qui montre une sculpture. */
+let chargement3D = null;
+function charger3D() {
+  if (!chargement3D) {
+    const un = src => new Promise((ok, ko) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = ko; document.body.appendChild(e); });
+    chargement3D = un('lib/three.min.js').then(() => un('lib/SVGLoader.js')).then(() => un('sculpture.js')).catch(() => {});
+  }
+  return chargement3D;
+}
 function troisD() {
-  const S = window.Sculpture; if (!S) return;
+  const S = window.Sculpture;
+  if (!S) {
+    if (main.querySelector('[data-ic]')) { const h = location.hash; charger3D().then(() => { if (window.Sculpture && location.hash === h) troisD(); }); }
+    return;
+  }
   const t = main.querySelector('.tableau[data-ic]');
   if (t) {
     if (S.monter(t, t.dataset.ic)) {

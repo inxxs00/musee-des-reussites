@@ -190,6 +190,13 @@ window.MUSEE = {
         { nom: "TOP500, mai 2022", url: "https://www.top500.org/news/ornls-frontier-first-to-break-the-exaflop-ceiling" },
         { nom: "Oak Ridge National Laboratory", url: "https://www.olcf.ornl.gov/2022/05/29/frontier-supercomputer-debuts-as-worlds-fastest-breaking-exascale-barrier/" }
       ] },
+    { id: "nobel-physique-ia", salle: "numerique", annee: 2024, date: "8 octobre 2024", icone: "reseau",
+      titre: "Les réseaux de neurones artificiels reçoivent le prix Nobel",
+      texte: "Le 8 octobre 2024, John Hopfield et Geoffrey Hinton reçoivent le prix Nobel de physique. Dès les années 1980, ils ont inventé des méthodes qui permettent à des réseaux de neurones artificiels d'apprendre à partir d'exemples. Ces travaux sont à la base de l'apprentissage automatique utilisé aujourd'hui partout.",
+      simple: "Deux chercheurs ont appris aux ordinateurs à apprendre avec des exemples. En 2024, ils gagnent le prix Nobel de physique.",
+      sources: [
+        { nom: "Prix Nobel de physique 2024, communiqué", url: "https://www.nobelprize.org/prizes/physics/2024/press-release/" }
+      ] },
     { id: "internet-pour-tous", salle: "numerique", annee: 2024, date: "2024", icone: "reseau",
       titre: "5,5 milliards de personnes en ligne",
       texte: "En 2024, selon l'Union internationale des télécommunications (UIT), environ 5,5 milliards de personnes utilisent Internet, soit 68 % de la population mondiale. Il reste du chemin : environ un tiers de l'humanité n'est toujours pas connecté.",
@@ -230,6 +237,13 @@ window.MUSEE = {
       sources: [
         { nom: "Vie publique, qu'est-ce que l'Agenda 2030 ?", url: "https://www.vie-publique.fr/fiches/274842-quest-ce-que-lagenda-2030" },
         { nom: "ONU, résolution A/RES/70/1 (PDF)", url: "https://digitallibrary.un.org/record/3923923/files/A_RES_70_1-FR.pdf?ln=en" }
+      ] },
+    { id: "nobel-paix-2018", salle: "societe", annee: 2018, date: "5 octobre 2018", icone: "mains",
+      titre: "Un prix Nobel contre les violences de guerre",
+      texte: "Le 5 octobre 2018, le médecin congolais Denis Mukwege et la militante yézidie Nadia Murad reçoivent le prix Nobel de la paix. Ils sont récompensés pour leur combat contre l'usage des violences sexuelles comme arme de guerre. Lui soigne les victimes, elle témoigne pour qu'elles soient entendues.",
+      simple: "Un médecin et une militante aident les victimes de violences pendant les guerres. En 2018, ils gagnent le prix Nobel de la paix.",
+      sources: [
+        { nom: "Prix Nobel de la paix 2018, communiqué", url: "https://www.nobelprize.org/prizes/peace/2018/press-release/" }
       ] },
     { id: "parite-jo", salle: "societe", annee: 2024, date: "été 2024", icone: "medaille",
       titre: "Des Jeux olympiques à parité",

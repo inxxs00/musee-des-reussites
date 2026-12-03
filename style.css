@@ -267,3 +267,19 @@ fieldset[disabled] .choix-l{cursor:default}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 :root[data-mouvement=off] *{animation:none!important;transition:none!important}
+
+/* Tes réussites imaginées (aile du futur) */
+.mes-reussites{border:3px solid var(--line);border-radius:10px;padding:clamp(1.1rem,3vw,2rem);margin:0 0 2.5rem;background:repeating-linear-gradient(135deg,color-mix(in srgb,var(--futur) 7%,var(--bg)) 0 14px,var(--bg) 14px 28px)}
+.mes-reussites>p{max-width:62ch}
+.mes-reussites .cartels{margin-block:1.2rem 1.6rem}
+.form-mes{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr);gap:1rem 1.2rem;background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:1.1rem}
+.champ{display:flex;flex-direction:column;gap:.35rem}
+.champ label{font-weight:700}
+.champ-large{grid-column:1/-1}
+.champ input,.champ select,.champ textarea{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:8px;padding:.55rem .7rem;min-height:44px;width:100%}
+.champ textarea{resize:vertical;line-height:1.45}
+.champ input::placeholder,.champ textarea::placeholder{color:var(--muted);opacity:1}
+.champ [aria-invalid=true]{border-color:var(--sante);border-width:3px}
+.erreur{color:var(--sante);font-weight:700;margin:.2rem 0 .4rem;display:flex;gap:.4rem;align-items:baseline}
+.erreur::before{content:"!";display:inline-grid;place-items:center;flex:none;width:1.3em;height:1.3em;border-radius:50%;background:var(--sante);color:var(--bg);font-size:.85em}
+@media (max-width:640px){.form-mes{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.champ:first-child{grid-column:1/-1}}
