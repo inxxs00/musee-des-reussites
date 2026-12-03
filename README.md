@@ -4,7 +4,7 @@ Projet de la Nuit de l'Info 2026.
 
 Un musée en ligne : un hall avec un plan cliquable, 5 salles (Santé, Climat et nature, Espace, Numérique, Société), une frise de 2006 à 2046, une visite guidée lue à voix haute et une aile du futur où chaque visiteur peut ajouter sa propre réussite imaginée (gardée dans son navigateur), et un quiz de fin de visite.
 
-Un **musée en 3D** (`#musee-3d`, fichier `musee3d.js`) permet de s'y promener à la première personne : hall en hexagone, six salles, une sculpture et son cartel pour chaque œuvre. Clavier (ZQSD ou flèches, E pour la fiche, L pour écouter), souris, ou joystick tactile. Le musée classique reste disponible avec exactement les mêmes œuvres.
+Un **musée en 3D** (`#musee-3d`, fichier `musee3d.js`) permet de s'y promener à la première personne : hall en hexagone, six salles, un vrai modèle 3D pour chaque œuvre (fichier `modeles.js` : flacon de vaccin, rover Curiosity, télescope James Webb, plateau de go…), qui tourne sur son socle, avec son cartel. La touche R (ou « Examiner en 3D ») ouvre l'œuvre en grand pour la voir sous tous les angles. Les fiches des œuvres montrent le même modèle. Clavier (ZQSD ou flèches, R pour examiner, E pour la fiche, L pour écouter), souris, ou joystick tactile. Le musée classique reste disponible avec exactement les mêmes œuvres.
 
 Les sculptures 3D (three.js) ne sont chargées qu'à la première page qui en montre une, pour que le hall s'ouvre vite sur téléphone.
 

@@ -1,6 +1,6 @@
 /* Musée en 3D (three.js r147) : promenade à la première personne.
    Un hall en hexagone, six portes, six salles (cinq réelles et l'aile du futur).
-   Chaque œuvre est une sculpture sur un socle, avec son cartel au mur.
+   Chaque œuvre est un modèle 3D (modeles.js) qui tourne sur un socle, avec son cartel au mur.
    Musee3D.monter(boite, options) ; Musee3D.demonter(). */
 {
 const T = window.THREE;
@@ -101,7 +101,7 @@ function texRayures(jet, L) {
 /* ---------- Construction ---------- */
 function construire(sc, salles, txt, jet) {
   const murs = [], oeuvres = [];
-  const matMur = new T.MeshStandardMaterial({ color: 0xf4f2ee, roughness: .93 }); jet.push(matMur);
+  const matMur = new T.MeshStandardMaterial({ color: 0x2c2b30, roughness: .85, envMapIntensity: .25 }); jet.push(matMur);
   const geo = g => { jet.push(g); return g; };
   const mur = (a, b, mat = matMur, h = H, y0 = 0, ep = .3) => {
     const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz);
@@ -110,17 +110,17 @@ function construire(sc, salles, txt, jet) {
     sc.add(m); if (y0 === 0) murs.push([a, b]); return m;
   };
   const plan = (w, h, mat, x, y, z, face) => { const m = new T.Mesh(geo(new T.PlaneGeometry(w, h)), mat); m.position.set(x, y, z); m.rotation.y = versAngle(face); sc.add(m); return m; };
-  const matTex = tx => { const m = new T.MeshStandardMaterial({ map: tx, roughness: .7 }); jet.push(m); return m; };
+  const matTex = tx => { const m = new T.MeshBasicMaterial({ map: tx, toneMapped: false }); jet.push(m); return m; };
 
   /* sol, plafond, lumière */
-  const sol = new T.Mesh(geo(new T.CircleGeometry(40, 48)), new T.MeshStandardMaterial({ map: texParquet(jet), roughness: .55 }));
+  const sol = new T.Mesh(geo(new T.CircleGeometry(40, 48)), new T.MeshStandardMaterial({ map: texParquet(jet), color: 0x7a6a5c, roughness: .45, envMapIntensity: .3 }));
   jet.push(sol.material); sol.rotation.x = -Math.PI / 2; sc.add(sol);
-  const plafond = new T.Mesh(geo(new T.CircleGeometry(40, 48)), new T.MeshStandardMaterial({ color: 0xfbfaf8, roughness: 1 }));
+  const plafond = new T.Mesh(geo(new T.CircleGeometry(40, 48)), new T.MeshStandardMaterial({ color: 0x1c1c20, roughness: 1, envMapIntensity: .2 }));
   jet.push(plafond.material); plafond.rotation.x = Math.PI / 2; plafond.position.y = H; sc.add(plafond);
-  const matCiel = new T.MeshBasicMaterial({ color: 0xf3f2ee }); jet.push(matCiel);
+  const matCiel = new T.MeshBasicMaterial({ color: 0xd8cfbf }); jet.push(matCiel);
   const verriere = new T.Mesh(geo(new T.CircleGeometry(3.2, 6)), matCiel); verriere.rotation.set(Math.PI / 2, 0, Math.PI / 6); verriere.position.y = H - .02; sc.add(verriere);
-  sc.add(new T.HemisphereLight(0xffffff, 0xcfc4b2, .82));
-  const lumHall = new T.PointLight(0xfff6ea, .55, 18); lumHall.position.set(0, H - .4, 0); sc.add(lumHall);
+  sc.add(new T.HemisphereLight(0xfff1e0, 0x3a3028, .45));
+  const lumHall = new T.PointLight(0xffe2b8, 1.1, 20); lumHall.position.set(0, H - .4, 0); sc.add(lumHall);
 
   /* accueil au centre du hall */
   const matSombre = new T.MeshStandardMaterial({ color: 0x111114, roughness: .6 }); jet.push(matSombre);
@@ -132,7 +132,8 @@ function construire(sc, salles, txt, jet) {
   salles.forEach((s, i) => {
     const { n, t } = dir(i), fic = s.id === 'futur';
     const matSalle = fic ? null : matMur;
-    const murSalle = (a, b) => { if (!fic) return mur(a, b); const L = Math.hypot(b[0] - a[0], b[1] - a[1]); const m = new T.MeshStandardMaterial({ map: texRayures(jet, L), roughness: .9 }); jet.push(m); return mur(a, b, m); };
+    const matCouleur = new T.MeshStandardMaterial({ color: new T.Color(FONCE[s.id]).lerp(new T.Color(0x000000), .35), roughness: .8, envMapIntensity: .25 }); jet.push(matCouleur);
+    const murSalle = (a, b) => { if (!fic) return mur(a, b, matCouleur); const L = Math.hypot(b[0] - a[0], b[1] - a[1]); const m = new T.MeshStandardMaterial({ map: texRayures(jet, L), roughness: .9 }); jet.push(m); return mur(a, b, m); };
     /* mur du hall avec la porte, linteau */
     mur(pt(i, A, -HS), pt(i, A, -PORTE)); mur(pt(i, A, PORTE), pt(i, A, HS)); mur(pt(i, A, -PORTE), pt(i, A, PORTE), matMur, H - 3, 3);
     /* murs de la salle */
@@ -141,27 +142,29 @@ function construire(sc, salles, txt, jet) {
     const matBande = new T.MeshBasicMaterial({ color: VIF[s.id] }); jet.push(matBande);
     for (const sg of [-1, 1]) { const a = pt(i, A + .2, sg * (HS - .17)), b = pt(i, A + D - .2, sg * (HS - .17)); mur(a, b, matBande, .14, H - .5, .02); }
     /* tapis au sol, verrière, lumière */
-    const matTapis = new T.MeshStandardMaterial({ color: new T.Color(VIF[s.id]).lerp(new T.Color('#ffffff'), .45), roughness: 1 }); jet.push(matTapis);
+    const matTapis = new T.MeshStandardMaterial({ color: new T.Color(VIF[s.id]).lerp(new T.Color('#000000'), .55), roughness: 1, envMapIntensity: .2 }); jet.push(matTapis);
     const c = pt(i, A + D / 2, 0);
     const tapis = new T.Mesh(geo(new T.PlaneGeometry(2.4, D - 2.5)), matTapis); tapis.rotation.set(-Math.PI / 2, 0, -versAngle(n)); tapis.position.set(c[0], .012, c[1]); tapis.rotation.order = 'YXZ'; tapis.rotation.y = versAngle(n); tapis.rotation.x = -Math.PI / 2; tapis.rotation.z = 0; sc.add(tapis);
     const ciel = new T.Mesh(geo(new T.PlaneGeometry(2, D - 4)), matCiel); ciel.rotation.order = 'YXZ'; ciel.rotation.y = versAngle(n); ciel.rotation.x = Math.PI / 2; ciel.position.set(c[0], H - .02, c[1]); sc.add(ciel);
-    const lum = new T.PointLight(0xfff8ef, .5, 20); lum.position.set(c[0], H - .5, c[1]); sc.add(lum);
+    const lum = new T.PointLight(0xffe7c4, 1.2, 22); lum.position.set(c[0], H - .5, c[1]); sc.add(lum);
     /* panneaux : au-dessus de la porte côté hall, et au fond de la salle */
     const dp = pt(i, A - .17, 0); plan(3.4, .85, matTex(texPorte(String(i < 5 ? i + 1 : '★'), s.nom, s.id, jet)), dp[0], 3.7, dp[1], [-n[0], -n[1]]);
     const df = pt(i, A + D - .17, 0); plan(7.2, 3.6, matTex(texPanneau(s.num, s.nom, s.intro, s.id, jet)), df[0], 2.25, df[1], [-n[0], -n[1]]);
     /* œuvres : trois sur chaque mur, dans l'ordre des années */
     const places = [[3.6, -1], [8, -1], [12.4, -1], [12.4, 1], [8, 1], [3.6, 1]];
-    const matSocle = new T.MeshStandardMaterial({ color: 0xffffff, roughness: .5 }); jet.push(matSocle);
-    const matNiche = new T.MeshStandardMaterial({ color: new T.Color(VIF[s.id]).lerp(new T.Color('#ffffff'), .82), roughness: .95 }); jet.push(matNiche);
-    const matSculpt = new T.MeshStandardMaterial({ color: new T.Color(VIF[s.id]), roughness: .28, metalness: .18, emissive: new T.Color(VIF[s.id]), emissiveIntensity: .12 }); jet.push(matSculpt);
+    const matSocle = new T.MeshStandardMaterial({ color: 0x141417, roughness: .25, metalness: .3 }); jet.push(matSocle);
+    const matAnneau = new T.MeshBasicMaterial({ color: VIF[s.id], toneMapped: false }); jet.push(matAnneau);
+    const matFaisceau = new T.MeshBasicMaterial({ color: 0xfff0d8, transparent: true, opacity: .035, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide }); jet.push(matFaisceau);
+    const matNiche = new T.MeshStandardMaterial({ color: new T.Color(FONCE[s.id]).lerp(new T.Color('#000000'), .1), roughness: .9, envMapIntensity: .25 }); jet.push(matNiche);
     s.oeuvres.slice(0, 6).forEach((o, k) => {
       const [du, sg] = places[k], u = A + du, interieur = sg > 0 ? [-t[0], -t[1]] : [t[0], t[1]];
       const p = pt(i, u, sg * (HS - 1.3));
-      const socle = new T.Mesh(geo(new T.CylinderGeometry(.42, .48, 1, 40)), matSocle); socle.position.set(p[0], .5, p[1]); sc.add(socle);
-      murs.push([[p[0] - .5, p[1]], [p[0] + .5, p[1]]], [[p[0], p[1] - .5], [p[0], p[1] + .5]]);
-      const gr = new T.Group(), geos = window.Sculpture.geometries(o.icone), k2 = .34;
-      geos.forEach(g => gr.add(new T.Mesh(g, matSculpt)));
-      gr.scale.setScalar(k2); gr.position.set(p[0], 1 + geos.demiH * k2 + .06, p[1]); gr.rotation.y = versAngle(interieur) + (k % 2 ? .4 : -.4);
+      const socle = new T.Mesh(geo(new T.CylinderGeometry(.6, .66, 1, 48)), matSocle); socle.position.set(p[0], .5, p[1]); sc.add(socle);
+      const anneau = new T.Mesh(geo(new T.TorusGeometry(.6, .012, 6, 64)), matAnneau); anneau.rotation.x = Math.PI / 2; anneau.position.set(p[0], 1.0, p[1]); sc.add(anneau);
+      const faisceau = new T.Mesh(geo(new T.CylinderGeometry(.12, .85, H - 1, 32, 1, true)), matFaisceau); faisceau.position.set(p[0], 1 + (H - 1) / 2, p[1]); sc.add(faisceau);
+      murs.push([[p[0] - .65, p[1]], [p[0] + .65, p[1]]], [[p[0], p[1] - .65], [p[0], p[1] + .65]]);
+      const gr = window.Modeles.creer(o.id, 1.05) || new T.Group();
+      gr.position.set(p[0], 1.01, p[1]); gr.rotation.y = versAngle(interieur) + k;
       sc.add(gr);
       const pm = pt(i, u, sg * (HS - .16)); plan(2.2, 3, matNiche, pm[0], 1.9, pm[1], interieur);
       const pc = pt(i, u + 1.75 * (sg > 0 ? -1 : 1), sg * (HS - .17));
@@ -201,9 +204,9 @@ function monter(boite, o) {
   demonter();
   let r;
   try { r = new T.WebGLRenderer({ antialias: true }); } catch (e) { return false; }
-  r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); r.outputEncoding = T.sRGBEncoding;
+  r.setPixelRatio(Math.min(devicePixelRatio || 1, 1.75)); r.outputEncoding = T.sRGBEncoding; r.toneMapping = T.ACESFilmicToneMapping; r.toneMappingExposure = 1.1;
   const cv = r.domElement; cv.className = 'imm-canvas'; cv.setAttribute('aria-hidden', 'true'); boite.appendChild(cv);
-  const sc = new T.Scene(); sc.background = new T.Color(0xeeece8); sc.fog = new T.Fog(0xeeece8, 16, 42);
+  const sc = new T.Scene(); sc.background = new T.Color(0x121215); sc.fog = new T.Fog(0x121215, 18, 44); sc.environment = window.Modeles.env(r);
   const cam = new T.PerspectiveCamera(68, 1, .05, 80); cam.rotation.order = 'YXZ';
   const jet = [];
   const { murs, oeuvres } = construire(sc, o.salles, o.txt, jet);
@@ -229,13 +232,14 @@ function monter(boite, o) {
   /* clavier : Z Q S D (W A S D en QWERTY), flèches, Maj pour courir */
   const champ = e => /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName);
   on(window, 'keydown', e => {
-    if (champ(e)) return;
+    if (champ(e) || (o.pause && o.pause())) return;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD', 'ShiftLeft', 'ShiftRight'].includes(e.code)) {
       if (e.code.startsWith('Arrow')) e.preventDefault();
       a.touches.add(e.code);
     }
     if (e.code === 'KeyE' && a.proche) o.ouvrir(a.proche.o);
     if (e.code === 'KeyL' && a.proche) o.lire(a.proche.o);
+    if (e.code === 'KeyR' && a.proche && o.examiner) { a.touches.clear(); o.examiner(a.proche.o); }
   });
   on(window, 'keyup', e => a.touches.delete(e.code));
   on(window, 'blur', () => a.touches.clear());
@@ -288,7 +292,10 @@ function monter(boite, o) {
     }
     cam.position.set(a.pos.x, YEUX + (bouge ? Math.sin(a.pas) * .035 : 0), a.pos.z);
     cam.rotation.set(a.tangage, a.lacet, 0);
-    if (bouge) oeuvres.forEach((w, j) => { w.gr.rotation.y = w.base + Math.sin(now / 2200 + j) * .5; });
+    if (bouge && !(o.pause && o.pause())) oeuvres.forEach(w => {
+      w.gr.rotation.y += dt * .45;
+      if (w.gr.userData.anim && Math.hypot(w.x - a.pos.x, w.z - a.pos.z) < 11) w.gr.userData.anim(now / 1000);
+    });
     /* œuvre la plus proche, devant soi */
     let best = null, bd = 3.3;
     for (const w of oeuvres) {

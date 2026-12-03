@@ -417,3 +417,19 @@ fieldset[disabled] .choix-l{cursor:default}
 .immersif :focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:none}
 @media (max-width:560px){.imm-carte{width:96px;height:96px}.imm-lieu{font-size:.9rem;padding:.45rem .8rem}}
 :root[data-theme=contrast] .imm-btn,:root[data-theme=contrast] .imm-salles,:root[data-theme=contrast] .imm-oeuvre,:root[data-theme=contrast] .imm-lieu,:root[data-theme=contrast] .imm-carte-accueil{background:#000;border:2px solid #fff}
+/* Examiner une œuvre en 3D */
+.imm-examen{position:absolute;inset:0;z-index:6;background:radial-gradient(70% 60% at 50% 45%,#2a2b31,#0c0c0e 75%);animation:fondu .3s var(--doux)}
+.ex-scene{position:absolute;inset:0}
+.ex-scene canvas{width:100%;height:100%;display:block;cursor:grab;touch-action:none}
+.ex-scene canvas:active{cursor:grabbing}
+.ex-haut{position:absolute;top:16px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;pointer-events:none}
+.ex-haut>*{pointer-events:auto}
+.ex-haut h2{color:#fff;font-size:clamp(1.4rem,3.4vw,2.3rem);margin:.15rem 0 0;max-width:40rem;line-height:1.1}
+.ex-bas{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));width:min(40rem,calc(100vw - 32px));padding:1rem 1.2rem;border-radius:22px;background:rgba(20,20,24,.72);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px)}
+.ex-bas p{color:#c7c7cc;margin:0 0 .8rem;line-height:1.45}
+.ex-bas .btns{display:flex;flex-wrap:wrap;gap:.5rem}
+.ex-bas .ex-aide{font-size:.85rem;margin:.7rem 0 0;color:#8e8e93}
+.imm-oeuvre .btns{flex-wrap:wrap}
+@keyframes fondu{from{opacity:0}}
+:root[data-theme=contrast] .imm-examen{background:#000}
+:root[data-theme=contrast] .ex-bas{background:#000;border:2px solid #fff}

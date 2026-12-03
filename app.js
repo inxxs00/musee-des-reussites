@@ -150,7 +150,7 @@ function pageHall() {
 }
 
 /* Vitrine du hall : l'étape au centre de l'écran choisit la sculpture */
-let scene3D = null, verrou = 0, obsEtapes = null;
+let scene3D = null, vis3D = null, verrou = 0, obsEtapes = null;
 const bouge = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !P.mouvement;
 function choisirSalle(id, force) {
   const e = ETAPES().find(x => x.id === id), t = main.querySelector('.scene-hall');
@@ -235,12 +235,12 @@ function pageOeuvre(id) {
   return {
     titre: o.titre,
     html: `<div class="wrap" style="${cvar(c)};--v:var(--vif-${c})"><div class="oeuvre">
-      <div class="vitrine"><div class="tableau" data-ic="${o.icone}" role="img" aria-label="Sculpture : ${esc(o.titre)}">${ico(o.icone)}</div>
+      <div class="vitrine"><div class="tableau" data-ic="${o.icone}" data-id="${o.id}" role="img" aria-label="Modèle 3D : ${esc(o.titre)}">${ico(o.icone)}</div>
         <div class="btns commandes-3d" hidden>
           <button type="button" class="btn" data-3d="gauche" aria-label="Tourner la sculpture vers la gauche">↺</button>
           <button type="button" class="btn" data-3d="pause" aria-pressed="false">Rotation</button>
           <button type="button" class="btn" data-3d="droite" aria-label="Tourner la sculpture vers la droite">↻</button>
-          <span class="aide-3d">Glisse sur la sculpture pour la faire tourner.</span>
+          <span class="aide-3d">Glisse sur le modèle pour le voir sous tous les angles.</span>
         </div></div>
       <div class="oeuvre-texte">
         ${depuis3D ? '<p><a class="btn btn-plein" href="#musee-3d">← Retour au musée en 3D</a></p>' : ''}
@@ -423,18 +423,35 @@ function pageMusee3D() {
     </nav>
     <section class="imm-oeuvre" id="imm-oeuvre" hidden aria-live="polite" aria-label="Œuvre devant toi">
       <span class="imm-date" id="imm-date"></span><h2 id="imm-titre"></h2><p id="imm-texte"></p>
-      <div class="btns"><button type="button" class="imm-btn" data-imm="lire">Écouter <kbd>L</kbd></button><button type="button" class="imm-btn imm-plein" data-imm="ouvrir">Ouvrir la fiche <kbd>E</kbd></button></div>
+      <div class="btns"><button type="button" class="imm-btn imm-plein" data-imm="examiner">Examiner en 3D <kbd>R</kbd></button><button type="button" class="imm-btn" data-imm="lire">Écouter <kbd>L</kbd></button><button type="button" class="imm-btn" data-imm="ouvrir">Fiche <kbd>E</kbd></button></div>
+    </section>
+    <section class="imm-examen" id="imm-examen" hidden role="dialog" aria-modal="true" aria-labelledby="ex-titre">
+      <div class="ex-scene" id="ex-scene"></div>
+      <div class="ex-haut"><div><span class="imm-date" id="ex-date"></span><h2 id="ex-titre"></h2></div><button type="button" class="imm-btn" data-ex="fermer">Fermer <kbd>Échap</kbd></button></div>
+      <div class="ex-bas">
+        <p id="ex-texte"></p>
+        <div class="btns">
+          <button type="button" class="imm-btn" data-ex="gauche" aria-label="Tourner vers la gauche">↺</button>
+          <button type="button" class="imm-btn" data-ex="auto" aria-pressed="true">Rotation auto</button>
+          <button type="button" class="imm-btn" data-ex="droite" aria-label="Tourner vers la droite">↻</button>
+          <button type="button" class="imm-btn" data-ex="moins" aria-label="Éloigner">−</button>
+          <button type="button" class="imm-btn" data-ex="plus" aria-label="Rapprocher">+</button>
+          <button type="button" class="imm-btn" data-imm="lire">Écouter</button>
+        </div>
+        <p class="ex-aide">Glisse pour tourner autour, molette ou + et − pour zoomer, flèches du clavier aussi.</p>
+      </div>
     </section>
     <div class="imm-joy" id="imm-joy" aria-hidden="true"><span></span></div>
     <p class="imm-reprendre" id="imm-reprendre" hidden>Clique sur la scène pour regarder avec la souris. Échap pour libérer la souris.</p>
     <div class="imm-accueil" id="imm-accueil"><div class="imm-carte-accueil">
       <p class="surtitre">Visite libre</p>
       <h1 tabindex="-1">Entre dans le musée.</h1>
-      <p>Un hall, six portes, six salles. Approche-toi d'une sculpture pour lire son cartel.</p>
+      <p>Un hall, six portes, six salles. Chaque innovation est exposée en 3D sur son socle : approche-toi pour lire son cartel, et examine-la sous tous les angles.</p>
       <ul class="imm-touches">
         <li><span><kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou <kbd>↑</kbd><kbd>↓</kbd></span>Marcher</li>
         <li><span>Souris, <kbd>←</kbd><kbd>→</kbd></span>Regarder, tourner</li>
         <li><span><kbd>Maj</kbd></span>Marcher plus vite</li>
+        <li><span><kbd>R</kbd></span>Examiner l'œuvre sous tous les angles</li>
         <li><span><kbd>E</kbd> · <kbd>L</kbd></span>Ouvrir la fiche · Écouter</li>
         <li class="tactile"><span>Joystick, glisser</span>Sur téléphone : marcher, regarder</li>
       </ul>
@@ -443,7 +460,39 @@ function pageMusee3D() {
     </div></div>
   </div>` };
 }
-let ctrl3D = null;
+let ctrl3D = null, examen = null;
+function examiner(o) {
+  const z = main.querySelector('#imm-examen'); if (!z || !window.Modeles) return;
+  if (document.pointerLockElement) document.exitPointerLock();
+  fermerExamen(true);
+  const c = o.salle || 'futur';
+  examen = Modeles.visionneuse(main.querySelector('#ex-scene'), o.id, { zoom: true, couleur: getComputedStyle(document.documentElement).getPropertyValue('--vif-' + c).trim() || '#fff', calme: () => !bouge(), surAuto: v => { const b = z.querySelector('[data-ex=auto]'); if (b) b.setAttribute('aria-pressed', String(v)); } });
+  if (!examen) return;
+  examen.oeuvre = o;
+  z.querySelector('#ex-date').textContent = (o.date || o.annee) + (o.salle ? '' : ' · Fiction');
+  z.querySelector('#ex-titre').textContent = o.titre;
+  z.querySelector('#ex-texte').textContent = premiere(txt(o));
+  z.querySelector('[data-ex=auto]').setAttribute('aria-pressed', 'true');
+  z.hidden = false; z.querySelector('[data-ex=fermer]').focus();
+  annoncer('Tu examines : ' + o.titre + '. Flèches pour tourner, Échap pour revenir.');
+}
+function fermerExamen(silence) {
+  if (!examen) return;
+  examen.fermer(); examen = null;
+  const z = main.querySelector('#imm-examen'); if (z) { z.hidden = true; const s = z.querySelector('#ex-scene'); if (s) s.innerHTML = ''; }
+  if (!silence) annoncer('Retour dans la salle.');
+}
+document.addEventListener('keydown', e => {
+  if (!examen) return;
+  const k = e.key;
+  if (k === 'Escape') { e.preventDefault(); fermerExamen(); }
+  else if (k === 'ArrowLeft') { e.preventDefault(); examen.tourner(-.3); }
+  else if (k === 'ArrowRight') { e.preventDefault(); examen.tourner(.3); }
+  else if (k === 'ArrowUp') { e.preventDefault(); examen.pencher(.15); }
+  else if (k === 'ArrowDown') { e.preventDefault(); examen.pencher(-.15); }
+  else if (k === '+' || k === '=') examen.zoomer(.85);
+  else if (k === '-') examen.zoomer(1.18);
+}, true);
 function lancer3D() {
   const zone = main.querySelector('#imm-scene'); if (!zone) return;
   const ent = main.querySelector('#imm-entrer');
@@ -451,7 +500,7 @@ function lancer3D() {
   charger3D().then(() => window.Musee3D || new Promise((ok, ko) => { const e = document.createElement('script'); e.src = 'musee3d.js'; e.onload = ok; e.onerror = ko; document.body.appendChild(e); }))
     .then(() => document.fonts ? Promise.race([document.fonts.load('700 40px "Atkinson Hyperlegible"'), new Promise(r => setTimeout(r, 1500))]) : 0)
     .then(() => {
-      if (!main.contains(zone) || !window.Musee3D || !window.Sculpture) return echec();
+      if (!main.contains(zone) || !window.Musee3D || !window.Modeles) return echec();
       const et = ETAPES(), accueil = main.querySelector('#imm-accueil');
       ctrl3D = window.Musee3D.monter(zone, {
         salles: et.map(e => ({ ...e, oeuvres: e.os })), txt,
@@ -466,6 +515,8 @@ function lancer3D() {
           if (o) { main.querySelector('#imm-date').textContent = (o.date || o.annee) + (o.salle ? '' : ' · Fiction'); main.querySelector('#imm-titre').textContent = o.titre; main.querySelector('#imm-texte').textContent = premiere(txt(o)); }
         },
         ouvrir: o => { depuis3D = true; if (document.pointerLockElement) document.exitPointerLock(); stopVoix(); location.hash = 'oeuvre-' + o.id; },
+        pause: () => !!examen,
+        examiner: o => examiner(o),
         lire: o => parler(`${o.titre}. ${o.date || o.annee}. ${o.salle ? '' : 'Fiction. '}${txt(o)}`, null, 'imm')
       });
       if (!ctrl3D) return echec();
@@ -482,8 +533,10 @@ main.addEventListener('click', e => {
   }
   const b = e.target.closest('[data-aller]');
   if (b && ctrl3D) { ctrl3D.aller(+b.dataset.aller); main.querySelector('#imm-accueil').hidden = true; return; }
+  const x = e.target.closest('[data-ex]');
+  if (x && examen) { const k = x.dataset.ex; if (k === 'fermer') fermerExamen(); else if (k === 'gauche') examen.tourner(-Math.PI / 4); else if (k === 'droite') examen.tourner(Math.PI / 4); else if (k === 'plus') examen.zoomer(.8); else if (k === 'moins') examen.zoomer(1.25); else x.setAttribute('aria-pressed', String(examen.basculer())); return; }
   const c = e.target.closest('[data-imm]');
-  if (c) { const o = main.querySelector('#imm-oeuvre').oeuvre; if (!o) return; if (c.dataset.imm === 'lire') parler(`${o.titre}. ${txt(o)}`, null, 'imm'); else { depuis3D = true; stopVoix(); location.hash = 'oeuvre-' + o.id; } }
+  if (c) { const o = examen ? examen.oeuvre : main.querySelector('#imm-oeuvre').oeuvre; if (!o) return; if (c.dataset.imm === 'examiner') { examiner(o); return; } if (c.dataset.imm === 'lire') parler(`${o.titre}. ${txt(o)}`, null, 'imm'); else { depuis3D = true; stopVoix(); location.hash = 'oeuvre-' + o.id; } }
 });
 
 function pageSources() {
@@ -552,7 +605,7 @@ let chargement3D = null;
 function charger3D() {
   if (!chargement3D) {
     const un = src => new Promise((ok, ko) => { const e = document.createElement('script'); e.src = src; e.onload = ok; e.onerror = ko; document.body.appendChild(e); });
-    chargement3D = un('lib/three.min.js').then(() => un('lib/SVGLoader.js')).then(() => un('sculpture.js')).catch(() => {});
+    chargement3D = un('lib/three.min.js').then(() => un('lib/SVGLoader.js')).then(() => Promise.all([un('sculpture.js'), un('modeles.js')])).catch(() => {});
   }
   return chargement3D;
 }
@@ -563,7 +616,13 @@ function troisD() {
     return;
   }
   const t = main.querySelector('.tableau[data-ic]');
-  if (t) {
+  if (vis3D) { vis3D.fermer(); vis3D = null; }
+  if (t && t.dataset.id && window.Modeles && Modeles.a(t.dataset.id)) {
+    S.demonter(); scene3D = null;
+    t.querySelectorAll('svg').forEach(x => x.remove()); t.classList.add('en-3d');
+    vis3D = Modeles.visionneuse(t, t.dataset.id, { couleur: getComputedStyle(t).getPropertyValue('--v').trim() || '#fff', calme: () => !bouge(), surAuto: majPause });
+    if (vis3D) { const c = main.querySelector('.commandes-3d'); if (c) c.hidden = false; majPause(); }
+  } else if (t) {
     S.demonter();
     scene3D = S.monter(t, t.dataset.ic, { oscille: t.classList.contains('scene-hall') });
     if (scene3D) {
@@ -573,10 +632,12 @@ function troisD() {
   } else { S.demonter(); scene3D = null; }
   requestAnimationFrame(() => S.vignettes(main));
 }
-function majPause() { const b = main.querySelector('[data-3d=pause]'); if (b) { const on = window.Sculpture.enRotation(); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Arrêter la rotation' : 'Lancer la rotation'; } }
+
+function majPause() { const b = main.querySelector('[data-3d=pause]'); if (b) { const on = vis3D ? vis3D.auto : window.Sculpture.enRotation(); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Arrêter la rotation' : 'Lancer la rotation'; } }
 main.addEventListener('click', e => {
   const b = e.target.closest('[data-3d]'); if (!b) return;
   const S = window.Sculpture, k = b.dataset['3d'];
+  if (vis3D) { if (k === 'gauche') vis3D.tourner(-Math.PI / 4); else if (k === 'droite') vis3D.tourner(Math.PI / 4); else vis3D.basculer(); majPause(); return; }
   if (k === 'gauche') S.tourner(-Math.PI / 4); else if (k === 'droite') S.tourner(Math.PI / 4); else { S.basculer(); majPause(); }
 });
 
@@ -601,6 +662,7 @@ function rendre(focus = true) {
   document.title = p.titre + ' | Musée des réussites';
   document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   document.documentElement.classList.toggle('plein-ecran', h === 'musee-3d');
+  fermerExamen(true);
   if (h !== 'musee-3d') { ctrl3D = null; if (window.Musee3D) window.Musee3D.demonter(); if (!h.startsWith('oeuvre-')) depuis3D = false; }
   majBoutonsVoix();
   scene3D = null;
