@@ -38,7 +38,7 @@ document.querySelectorAll('input[name=taille]').forEach(i => i.addEventListener(
 document.querySelectorAll('input[name=theme]').forEach(i => i.addEventListener('change', () => { P.theme = i.value; sauver(); appliquer(); rendre(false); }));
 $('#opt-simple').addEventListener('change', e => { P.simple = e.target.checked; sauver(); appliquer(); rendre(false); annoncer(P.simple ? 'Langage simple activé.' : 'Langage simple désactivé.'); });
 $('#opt-espace').addEventListener('change', e => { P.espace = e.target.checked; sauver(); appliquer(); });
-$('#opt-mouvement').addEventListener('change', e => { P.mouvement = e.target.checked; sauver(); appliquer(); });
+$('#opt-mouvement').addEventListener('change', e => { P.mouvement = e.target.checked; sauver(); appliquer(); revelations(); });
 $('#opt-vitesse').addEventListener('input', e => { P.vitesse = Number(e.target.value); sauver(); appliquer(); });
 $('#btn-test-voix').addEventListener('click', () => parler('Bonjour, je suis la voix du musée des réussites.'));
 
@@ -88,6 +88,10 @@ let textesALire = {};
 function annoncer(m) { const a = $('#annonce'); a.textContent = ''; setTimeout(() => a.textContent = m, 60); }
 
 /* ---------- Pages ---------- */
+/* ---------- Hall : grand titre, vitrine des salles qui défile, plan ---------- */
+const ETAPES = () => [...M.salles.map((s, i) => ({ id: s.id, nom: s.nom, icone: s.icone, num: 'Salle ' + (i + 1), intro: s.intro, os: parSalle(s.id), lien: '#salle-' + s.id, entrer: 'Entrer dans la salle' })),
+  { id: 'futur', nom: 'Aile du futur', icone: 'fusee', num: '2027 à 2046, fiction', intro: "Des réussites qu'on peut espérer. Imaginées, rayées et marquées « Fiction » partout.", os: M.futur, lien: '#futur', entrer: "Visiter l'aile du futur" }];
+let salleActive = 'sante';
 function pageHall() {
   const n = id => parSalle(id).length;
   const piece = (s, i) => `<a class="piece" style="grid-area:${s.id};${cvar(s.id)}" href="#salle-${s.id}">
@@ -98,27 +102,99 @@ function pageHall() {
     const k = M.oeuvres.filter(o => o.annee === a).length + M.futur.filter(o => o.annee === a).length;
     barres.push(`<i class="${a > 2026 ? 'f' : ''}" style="height:${k ? 25 + k * 30 : 6}%"></i>`);
   }
+  const nbSources = M.oeuvres.reduce((a, o) => a + o.sources.length, 0);
+  const et = ETAPES(), act = et.find(e => e.id === salleActive) || et[0];
+  const chiffre = (v, l) => `<div class="revele"><dt>${l}</dt><dd>${v}</dd></div>`;
   return {
     titre: 'Hall',
-    html: `<div class="wrap">
-    <div class="hall-tete">
-      <div><h1 tabindex="-1">Musée des réussites de l'Humanité</h1></div>
-      <p>Vingt ans de progrès réels, de 2006 à 2026, chacun avec sa source. Puis vingt ans de réussites imaginées, jusqu'en 2046. Choisis une salle sur le plan.</p>
-    </div>
-    <nav aria-label="Plan du musée">
-      <div class="plan">
-        <a class="piece p-frise" href="#frise"><span class="piece-nom">Galerie de la frise</span><span class="piece-info">Toutes les œuvres de 2006 à 2046</span><span class="mini-frise" aria-hidden="true">${barres.join('')}</span></a>
-        ${M.salles.map(piece).join('')}
-        <div class="piece p-hall"><span class="piece-nom">Hall d'accueil</span><span class="piece-info">Point de départ de la visite guidée</span><span class="ici">Tu es ici</span></div>
-        <a class="piece p-futur" href="#futur">${ico('fusee')}<span class="piece-nom">Aile du futur</span><span class="piece-info">${M.futur.length} œuvres imaginées, 2027 à 2046. Fiction.</span></a>
+    html: `<section class="hero"><div class="wrap">
+      <p class="surtitre">Nuit de l'Info 2026</p>
+      <h1 tabindex="-1">Musée des réussites <span>de l'Humanité.</span></h1>
+      <p class="hero-sous">Vingt ans de progrès réels, de 2006 à 2026, chacun avec sa source. Puis vingt ans de réussites imaginées, jusqu'en 2046.</p>
+      <div class="btns hero-btns"><a class="btn btn-plein" href="#visite-1">${ico('ondes')}Commencer la visite</a><a class="lien" href="#frise">Voir la frise <span aria-hidden="true">›</span></a></div>
+      <dl class="chiffres">${chiffre(M.oeuvres.length, 'œuvres réelles')}${chiffre(nbSources, 'sources officielles')}${chiffre(M.futur.length, 'œuvres imaginées')}${chiffre(M.visite.length, 'étapes de visite guidée')}</dl>
+    </div></section>
+
+    <section class="vitrine-salles" aria-labelledby="titre-salles"><div class="wrap">
+      <div class="vs-tete revele"><p class="surtitre">Cinq salles et une aile du futur</p><h2 id="titre-salles">Chaque réussite devient une sculpture.</h2>
+        <p>Fais défiler ou choisis une couleur. Glisse sur la sculpture pour la faire tourner.</p></div>
+      <div class="vs-grille">
+        <div class="vs-scene">
+          <div class="tableau scene-hall" data-ic="${act.icone}" style="--c:var(--vif-${act.id})" role="img" aria-label="Sculpture : ${esc(act.nom)}">${ico(act.icone)}</div>
+          <div class="pastilles" role="group" aria-label="Choisir une salle">${et.map(e => `<button type="button" class="pastille-salle" data-salle="${e.id}" aria-pressed="${e.id === act.id}" style="--c:var(--vif-${e.id})"><span class="rond" aria-hidden="true"></span><span>${esc(e.id === 'futur' ? 'Futur' : e.nom.split(' ')[0])}</span></button>`).join('')}</div>
+          <p class="vs-legende" id="vs-legende">${esc(act.nom)}, ${act.os.length} œuvres</p>
+        </div>
+        <div class="vs-etapes">${et.map(e => `<article class="vs-etape${e.id === act.id ? ' actif' : ''}" id="etape-${e.id}" data-salle="${e.id}" style="--c:var(--vif-${e.id})">
+          <p class="vs-num">${esc(e.num)}</p><h3>${esc(e.nom)}</h3><p>${esc(e.intro)}</p>
+          <ul class="vs-titres">${e.os.slice(0, 3).map(o => `<li><span>${esc(o.annee)}</span>${esc(o.titre)}</li>`).join('')}</ul>
+          <a class="lien" href="${e.lien}">${e.entrer} <span aria-hidden="true">›</span></a></article>`).join('')}</div>
       </div>
-    </nav>
-    <div class="bande-cta">
-      <div><h2>Visite guidée, ${M.visite.length} étapes</h2><p>Un parcours pas à pas, avec lecture à voix haute. Environ 5 minutes.</p></div>
-      <div class="btns"><a class="btn btn-plein" href="#visite-1">${ico('ondes')}Commencer la visite</a><a class="btn" href="#quiz">${ico('cible')}Faire le quiz</a></div>
-    </div>
-    </div>`
+    </div></section>
+
+    <section class="section-plan"><div class="wrap">
+      <div class="section-tete revele"><p class="surtitre">Plan</p><h2>Tout le musée, d'un coup d'œil.</h2><p>Choisis une salle sur le plan.</p></div>
+      <nav aria-label="Plan du musée" class="revele">
+        <div class="plan">
+          <a class="piece p-frise" href="#frise"><span class="piece-nom">Galerie de la frise</span><span class="piece-info">Toutes les œuvres de 2006 à 2046</span><span class="mini-frise" aria-hidden="true">${barres.join('')}</span></a>
+          ${M.salles.map(piece).join('')}
+          <div class="piece p-hall"><span class="piece-nom">Hall d'accueil</span><span class="piece-info">Point de départ de la visite guidée</span><span class="ici">Tu es ici</span></div>
+          <a class="piece p-futur" href="#futur">${ico('fusee')}<span class="piece-nom">Aile du futur</span><span class="piece-info">${M.futur.length} œuvres imaginées, 2027 à 2046. Fiction.</span></a>
+        </div>
+      </nav>
+      <div class="bande-cta revele">
+        <div><h2>Visite guidée, ${M.visite.length} étapes</h2><p>Un parcours pas à pas, avec lecture à voix haute. Environ 5 minutes.</p></div>
+        <div class="btns"><a class="btn btn-plein" href="#visite-1">${ico('ondes')}Commencer la visite</a><a class="btn" href="#quiz">${ico('cible')}Faire le quiz</a></div>
+      </div>
+    </div></section>`
   };
+}
+
+/* Vitrine du hall : l'étape au centre de l'écran choisit la sculpture */
+let scene3D = null, verrou = 0, obsEtapes = null;
+const bouge = () => !matchMedia('(prefers-reduced-motion: reduce)').matches && !P.mouvement;
+function choisirSalle(id, force) {
+  const e = ETAPES().find(x => x.id === id), t = main.querySelector('.scene-hall');
+  if (!e || !t || (id === salleActive && !force)) return;
+  salleActive = id;
+  t.style.setProperty('--c', `var(--vif-${id})`);
+  t.setAttribute('aria-label', 'Sculpture : ' + e.nom);
+  t.dataset.ic = e.icone;
+  if (!t.classList.contains('en-3d')) { const sv = t.querySelector('svg'); if (sv) sv.outerHTML = ico(e.icone); }
+  main.querySelectorAll('.pastille-salle').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.salle === id)));
+  main.querySelectorAll('.vs-etape').forEach(a => a.classList.toggle('actif', a.dataset.salle === id));
+  main.querySelector('#vs-legende').textContent = `${e.nom}, ${e.os.length} œuvres`;
+  if (scene3D && t.classList.contains('en-3d')) scene3D.changer(e.icone, getComputedStyle(t).color);
+}
+function initHall() {
+  if (obsEtapes) obsEtapes.disconnect();
+  const etapes = main.querySelectorAll('.vs-etape'); if (!etapes.length) return;
+  obsEtapes = new IntersectionObserver(es => { if (Date.now() < verrou) return; es.forEach(x => { if (x.isIntersecting) choisirSalle(x.target.dataset.salle); }); }, { rootMargin: '-48% 0px -48% 0px' });
+  etapes.forEach(a => obsEtapes.observe(a));
+}
+main.addEventListener('click', e => {
+  const b = e.target.closest('.pastille-salle'); if (!b) return;
+  choisirSalle(b.dataset.salle);
+  verrou = Date.now() + 1000;
+  const a = main.querySelector('#etape-' + b.dataset.salle);
+  const scene = main.querySelector('.vs-scene');
+  const y = a.getBoundingClientRect().top + scrollY - innerHeight / 2 + Math.min(a.offsetHeight, innerHeight) / 2 + (getComputedStyle(scene).position === 'sticky' && innerWidth < 900 ? scene.offsetHeight / 2 : 0);
+  window.scrollTo({ top: y, behavior: bouge() ? 'smooth' : 'auto' });
+});
+addEventListener('scroll', () => {
+  if (!scene3D) return;
+  const z = main.querySelector('.vs-etapes'); if (!z) return;
+  const r = z.getBoundingClientRect(), p = Math.min(1, Math.max(0, (innerHeight / 2 - r.top) / r.height));
+  scene3D.defiler(bouge() ? Math.sin(p * Math.PI * 6) * .35 : 0);
+}, { passive: true });
+
+/* Apparitions douces au défilement (seulement si les animations sont permises) */
+let obsRevele = null;
+function revelations() {
+  const r = document.documentElement;
+  r.classList.toggle('anim', bouge() && 'IntersectionObserver' in window);
+  if (obsRevele) obsRevele.disconnect();
+  obsRevele = new IntersectionObserver(es => es.forEach(x => { if (x.isIntersecting) { x.target.classList.add('vu'); obsRevele.unobserve(x.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  main.querySelectorAll('.revele, .cartels > li').forEach((el, i) => { el.style.setProperty('--i', i % 6); obsRevele.observe(el); });
 }
 
 function cartel(o, fiction) {
@@ -158,7 +234,7 @@ function pageOeuvre(id) {
   textesALire['oeuvre'] = `${o.titre}. ${o.date || o.annee}. ${fiction ? 'Fiction. ' : ''}${txt(o)}`;
   return {
     titre: o.titre,
-    html: `<div class="wrap" style="${cvar(c)}"><div class="oeuvre">
+    html: `<div class="wrap" style="${cvar(c)};--v:var(--vif-${c})"><div class="oeuvre">
       <div class="vitrine"><div class="tableau" data-ic="${o.icone}" role="img" aria-label="Sculpture : ${esc(o.titre)}">${ico(o.icone)}</div>
         <div class="btns commandes-3d" hidden>
           <button type="button" class="btn" data-3d="gauche" aria-label="Tourner la sculpture vers la gauche">↺</button>
@@ -407,11 +483,13 @@ function troisD() {
   }
   const t = main.querySelector('.tableau[data-ic]');
   if (t) {
-    if (S.monter(t, t.dataset.ic)) {
-      const c = main.querySelector('.commandes-3d'); c.hidden = false;
+    S.demonter();
+    scene3D = S.monter(t, t.dataset.ic, { oscille: t.classList.contains('scene-hall') });
+    if (scene3D) {
+      const c = main.querySelector('.commandes-3d'); if (c) c.hidden = false;
       majPause();
     }
-  } else S.demonter();
+  } else { S.demonter(); scene3D = null; }
   requestAnimationFrame(() => S.vignettes(main));
 }
 function majPause() { const b = main.querySelector('[data-3d=pause]'); if (b) { const on = window.Sculpture.enRotation(); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? 'Arrêter la rotation' : 'Lancer la rotation'; } }
@@ -441,7 +519,10 @@ function rendre(focus = true) {
   document.title = p.titre + ' | Musée des réussites';
   document.querySelectorAll('[data-nav]').forEach(a => a.dataset.nav === nav ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   majBoutonsVoix();
+  scene3D = null;
   troisD();
+  initHall();
+  revelations();
   if (focus && derniere !== h) {
     if (enLecture && !(nav === 'visite' && auto)) stopVoix();
     window.scrollTo(0, 0);
