@@ -225,13 +225,13 @@ window.Copilote = (() => {
         <h2>Le modèle utilisé</h2>
         <ul>
           <li><strong>Moteur local, toujours actif</strong> : un modèle de recherche d'information calculé dans ton navigateur. Chaque texte du musée devient un vecteur de mots pondérés (TF-IDF), et ta question est comparée par similarité cosinus. La réponse est extraite du texte de l'œuvre, jamais inventée. La vérification des dates compare l'année et le mois de ta phrase avec la date officielle.</li>
-          <li><strong>IA générative, en option</strong> : ${ia ? 'activée sur cette version. Mistral Small reformule la réponse en une ou deux phrases, à partir des seuls passages trouvés, via notre serveur relais.' : 'prête mais pas activée sur cette version. Un serveur relais (fichier <code>serveur/copilote-worker.js</code>) peut confier la reformulation à Mistral Small. Sans lui, tout fonctionne avec le moteur local.'}</li>
+          <li><strong>IA générative, en option</strong> : ${ia ? 'activée sur cette version. Le modèle de langage Llama 3.1 8B (Cloudflare Workers AI) reformule la réponse en une ou deux phrases, à partir des seuls passages trouvés, via notre serveur relais.' : 'prête mais pas activée sur cette version. Un serveur relais (fichier <code>serveur/copilote-worker.js</code>) peut confier la reformulation au modèle de langage Llama 3.1 8B (Cloudflare Workers AI, offre gratuite). Sans lui, tout fonctionne avec le moteur local.'}</li>
         </ul>
         <h2>Les données envoyées</h2>
         <ul>
           <li><strong>Moteur local</strong> : rien. Ta question ne quitte pas ton navigateur.</li>
           <li><strong>IA générative (si activée)</strong> : ta question (300 caractères au plus) et au plus 4 textes d'œuvres du musée, avec leur titre, leur date et le nom de leur source. Aucun identifiant, aucun cookie, aucun historique. Le serveur ne garde rien.</li>
-          <li><strong>Les clés</strong> : il n'y a aucune clé dans le navigateur. La clé de l'API reste dans une variable secrète du serveur relais, qui n'accepte que les requêtes venant du musée, limite leur taille et leur nombre.</li>
+          <li><strong>Les clés</strong> : il n'y a aucune clé dans le navigateur. Le serveur relais accède au modèle par une liaison interne de Cloudflare (ou, en option, par une clé Mistral stockée en secret sur le serveur). Il n'accepte que les requêtes venant du musée, et limite leur taille et leur nombre.</li>
         </ul>
         <h2>Le nombre d'appels à l'IA par usage</h2>
         <ul>

@@ -1,10 +1,12 @@
 /* Serveur relais du copilote Mnémo (Cloudflare Worker).
-   Rôle : garder la clé de l'API côté serveur, filtrer et limiter les requêtes, puis demander à Mistral Small
-   de reformuler une réponse À PARTIR DES SEULS passages du musée envoyés par le site.
-   Déploiement :
-     npx wrangler deploy serveur/copilote-worker.js --name mnemo
-     npx wrangler secret put MISTRAL_API_KEY      (la clé n'est jamais dans le dépôt ni dans le navigateur)
-   Puis mettre l'adresse du worker dans copilote-config.js. */
+   Rôle : filtrer et limiter les requêtes, puis demander à un modèle de langage de reformuler une réponse
+   À PARTIR DES SEULS passages du musée envoyés par le site.
+   Modèle par défaut : Llama 3.1 8B Instruct via Cloudflare Workers AI (offre gratuite, aucune clé à gérer :
+   l'accès passe par la liaison « AI » du worker, définie dans serveur/wrangler.toml).
+   Option : si le secret MISTRAL_API_KEY existe, Mistral Small est utilisé à la place.
+   Déploiement (compte Cloudflare gratuit) :
+     cd serveur && npx wrangler login && npx wrangler deploy
+   Puis mettre l'adresse du worker dans copilote-config.js. Aucune clé dans le dépôt ni dans le navigateur. */
 const ORIGINES = ['https://inxxs00.github.io', 'http://localhost:8765'];
 const MODELE = 'mistral-small-latest';
 const LIMITE = 20;            /* requêtes par minute et par adresse IP */
@@ -43,17 +45,25 @@ export default {
       .map(p => `- ${String(p.titre).slice(0, 120)} (${String(p.date).slice(0, 40)}) : ${String(p.texte).slice(0, 900)} [source : ${String(p.source).slice(0, 120)}]`).join('\n');
     if (!question || !passages) return json({ erreur: 'Question ou passages manquants' }, 400, origine);
 
-    const r = await fetch('https://api.mistral.ai/v1/chat/completions', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.MISTRAL_API_KEY },
-      body: JSON.stringify({ model: MODELE, temperature: 0.2, max_tokens: 350, messages: [
-        { role: 'system', content: SYSTEME },
-        { role: 'user', content: `Passages du musée :\n${passages}\n\nQuestion du visiteur : ${question}` }
-      ] })
-    });
-    if (!r.ok) return json({ erreur: 'IA indisponible' }, 502, origine);
-    const j = await r.json();
-    const reponse = j.choices && j.choices[0] && j.choices[0].message && j.choices[0].message.content;
-    return json({ reponse: String(reponse || '').slice(0, 900), modele: 'Mistral Small' }, 200, origine);
+    const messages = [
+      { role: 'system', content: SYSTEME },
+      { role: 'user', content: `Passages du musée :\n${passages}\n\nQuestion du visiteur : ${question}` }
+    ];
+    try {
+      if (env.MISTRAL_API_KEY) {
+        const r = await fetch('https://api.mistral.ai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + env.MISTRAL_API_KEY },
+          body: JSON.stringify({ model: MODELE, temperature: 0.2, max_tokens: 350, messages })
+        });
+        if (!r.ok) throw new Error('Mistral ' + r.status);
+        const j = await r.json();
+        return json({ reponse: String(j.choices?.[0]?.message?.content || '').slice(0, 900), modele: 'Mistral Small' }, 200, origine);
+      }
+      const r = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', { messages, max_tokens: 350, temperature: 0.2 });
+      return json({ reponse: String(r.response || '').slice(0, 900), modele: 'Llama 3.1 8B (Cloudflare Workers AI)' }, 200, origine);
+    } catch (e) {
+      return json({ erreur: 'IA indisponible' }, 502, origine);
+    }
   }
 };

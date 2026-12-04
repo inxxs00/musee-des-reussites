@@ -54,3 +54,7 @@ Un casse-briques dont les briques sont la page elle-même (mots, boutons, menu, 
 ## Défi « Copilote responsable » : Mnémo
 
 Copilote du musée, présenté dans le hall : il vérifie un souvenir, retrouve une réussite et compose une visite, uniquement à partir des réussites sourcées. Il affiche sa confiance et ses limites, et propose un mode sans IA. Il n'y a aucune clé dans le navigateur. Documentation : page `#copilote` et [DEFI-COPILOTE.md](DEFI-COPILOTE.md).
+
+## Voix naturelle
+
+Les textes lus à voix haute sont pré-enregistrés avec **Piper** (synthèse vocale neuronale libre) et la voix française **Siwis**, dans `audio/voix/` (une phrase par fichier). Une phrase non enregistrée est lue par la voix du navigateur. Pour régénérer après une modification des textes : voir `outils/voix.py`.

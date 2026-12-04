@@ -18,7 +18,7 @@ const tous = () => [...M.oeuvres].sort((a, b) => a.annee - b.annee);
 const trouve = id => M.oeuvres.find(o => o.id === id) || M.futur.find(o => o.id === id);
 
 /* ---------- Préférences ---------- */
-const DEF = { taille: '1', theme: 'auto', simple: false, espace: false, mouvement: false, vitesse: 1, sons: true, voix: '', sansIA: false };
+const DEF = { taille: '1', theme: 'auto', simple: false, espace: false, mouvement: false, vitesse: 1, sons: true, voixNav: '', sansIA: false };
 let P = { ...DEF };
 try { P = { ...DEF, ...JSON.parse(localStorage.getItem('musee-prefs') || '{}') }; } catch (e) {}
 const sauver = () => { try { localStorage.setItem('musee-prefs', JSON.stringify(P)); } catch (e) {} };
@@ -51,7 +51,7 @@ $('#opt-sansia').addEventListener('change', e => { P.sansIA = e.target.checked; 
 $('#opt-sons').addEventListener('change', e => { P.sons = e.target.checked; sauver(); if (P.sons && C) C.son('jeton'); });
 $('#opt-vitesse').addEventListener('input', e => { P.vitesse = Number(e.target.value); sauver(); appliquer(); });
 $('#btn-test-voix').addEventListener('click', () => parler('Bonjour, et bienvenue au musée des réussites. Je vais te lire les œuvres, à ton rythme.'));
-$('#opt-voix').addEventListener('change', e => { P.voix = e.target.value; sauver(); chargerVoix(); parler('Voici ma voix. Elle te plaît ?'); });
+$('#opt-voix').addEventListener('change', e => { P.voixNav = e.target.value; sauver(); chargerVoix(); parler('Voici ma voix. Elle te plaît ?'); });
 
 const btnA = $('#btn-a11y'), pan = $('#panneau-a11y');
 function panneau(ouvrir) {
@@ -81,29 +81,46 @@ function noteVoix(v) {
 function chargerVoix() {
   if (!synth) return;
   voixListe = synth.getVoices().filter(v => /^fr/i.test(v.lang)).sort((a, b) => noteVoix(b) - noteVoix(a));
-  voixFr = voixListe.find(v => v.voiceURI === P.voix) || voixListe[0] || null;
+  voixFr = voixListe.find(v => v.voiceURI === P.voixNav) || voixListe[0] || null;
   const sel = $('#opt-voix'); if (!sel) return;
-  sel.innerHTML = voixListe.length ? voixListe.map(v => `<option value="${esc(v.voiceURI)}" ${v === voixFr ? 'selected' : ''}>${esc(v.name.replace(/\s*\(.*\)$/, ''))}${/premium|enhanced|natural|neural/i.test(v.name) ? ' ★' : ''} · ${esc(v.lang)}</option>`).join('') : '<option>Voix par défaut</option>';
+  sel.innerHTML = `<option value="" ${!P.voixNav ? 'selected' : ''}>Siwis, voix naturelle du musée ★</option>` + voixListe.map(v => `<option value="${esc(v.voiceURI)}" ${P.voixNav && v === voixFr ? 'selected' : ''}>${esc(v.name.replace(/\s*\(.*\)$/, ''))} · voix du navigateur</option>`).join('');
 }
+/* Voix naturelle pré-enregistrée (Piper, voix Siwis) : liste des phrases disponibles */
+let clips = new Set();
+fetch('audio/voix/index.json').then(r => r.ok ? r.json() : []).then(l => { clips = new Set(l); }).catch(() => {});
+const lecteur = new Audio(); lecteur.preload = 'auto';
 if (synth) { chargerVoix(); synth.onvoiceschanged = chargerVoix; }
-function stopVoix() { if (synth) synth.cancel(); enLecture = null; majBoutonsVoix(); }
+function stopVoix() { if (synth) synth.cancel(); lecteur.pause(); enLecture = null; majBoutonsVoix(); }
 /* Lecture phrase par phrase : pauses naturelles entre les phrases, et pas de coupure sur les longs textes. */
-function phrases(t) { return (t.replace(/\s+/g, ' ').match(/[^.!?…;:]+[.!?…;:]*\s*/g) || [t]).map(x => x.trim()).filter(Boolean); }
 function parler(texte, fin, cle = 'x') {
-  if (!synth) { annoncer("La lecture à voix haute n'est pas disponible dans ce navigateur."); return; }
-  synth.cancel();
-  const morceaux = phrases(texte); let i = 0;
+  if (!synth && !clips.size) { annoncer("La lecture à voix haute n'est pas disponible dans ce navigateur."); return; }
+  if (synth) synth.cancel(); lecteur.pause();
+  const morceaux = Voix.phrases(texte); let i = 0;
   enLecture = cle; majBoutonsVoix();
   const suite = () => {
     if (enLecture !== cle) return;
     if (i >= morceaux.length) { enLecture = null; majBoutonsVoix(); if (fin) fin(); return; }
-    const u = new SpeechSynthesisUtterance(morceaux[i++]);
+    const p = morceaux[i++], k = Voix.cle(p);
+    /* phrase pré-enregistrée avec la voix naturelle, sauf si une voix du navigateur a été choisie */
+    if (!P.voixNav && clips.has(k)) {
+      lecteur.src = 'audio/voix/' + k + '.m4a';
+      lecteur.playbackRate = Number(P.vitesse) || 1; lecteur.preservesPitch = true;
+      lecteur.onended = () => setTimeout(suite, 140);
+      lecteur.onerror = () => { lecteur.onerror = null; parlerNavigateur(p, suite); };
+      lecteur.play().catch(() => parlerNavigateur(p, suite));
+      return;
+    }
+    parlerNavigateur(p, suite);
+  };
+  suite();
+}
+function parlerNavigateur(p, suite) {
+    if (!synth) { setTimeout(suite, 0); return; }
+    const u = new SpeechSynthesisUtterance(p);
     u.lang = voixFr ? voixFr.lang : 'fr-FR'; u.rate = (Number(P.vitesse) || 1) * .95; u.pitch = 1; if (voixFr) u.voice = voixFr;
     u.onend = () => setTimeout(suite, 120);
     u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') { enLecture = null; majBoutonsVoix(); } };
     synth.speak(u);
-  };
-  setTimeout(suite, 60);
 }
 function majBoutonsVoix() {
   document.querySelectorAll('[data-lire]').forEach(b => {
@@ -152,7 +169,7 @@ function pageHall() {
       <p class="surtitre">Nuit de l'Info 2026 · 20<sup>e</sup> édition</p>
       <h1 tabindex="-1">Musée des réussites <span>de l'Humanité.</span></h1>
       <p class="hero-sous">Une obscure IA t'a projeté en 2046. Tu en es revenu avec des souvenirs du futur, qui s'effacent déjà. Les voici : vingt ans de progrès réels, de 2006 à 2026, chacun avec sa source. Puis vingt ans de réussites imaginées, jusqu'en 2046.</p>
-      <div class="btns hero-btns"><a class="btn btn-plein" href="#musee-3d">${ico('reseau')}Entrer dans le musée en 3D</a><a class="btn" href="#visite-1">${ico('ondes')}Visite guidée à voix haute</a><a class="lien" href="#frise">Voir la frise <span aria-hidden="true">›</span></a></div>
+      <div class="btns hero-btns"><a class="btn btn-plein" href="#musee-3d">${ico('reseau')}Entrer dans le musée en 3D</a><a class="btn" href="#visite-1">${ico('ondes')}Visite guidée à voix haute</a><button type="button" class="btn" data-ouvre-mnemo>${ico('cible')}Demander à Mnémo, l'IA du musée</button><a class="lien" href="#frise">Voir la frise <span aria-hidden="true">›</span></a></div>
       <p class="souvenirs"><a href="#futur"><span class="puces" aria-hidden="true">${M.futur.map(o => `<i class="${vus.has(o.id) ? 'ok' : ''}"></i>`).join('')}</span>${sauves} souvenir${sauves > 1 ? 's' : ''} du futur sauvé${sauves > 1 ? 's' : ''} sur ${M.futur.length}<span aria-hidden="true"> ›</span></a></p>
       <dl class="chiffres">${chiffre(M.oeuvres.length, 'œuvres réelles')}${chiffre(nbSources, 'sources officielles')}${chiffre(M.futur.length, 'œuvres imaginées')}${chiffre(M.visite.length, 'étapes de visite guidée')}</dl>
     </div></section>
@@ -813,11 +830,24 @@ function recompenser(h) {
     else if (h === 'musee-3d') C.gagner(2, 'entrée dans le musée 3D', 'musee-3d');
   }, 1200);
 }
-window.addEventListener('hashchange', () => rendre(true));
+window.addEventListener('hashchange', () => { if (dlg.open) dlg.close(); rendre(true); });
+main.addEventListener('click', e => { if (e.target.closest('[data-ouvre-mnemo]')) $('#btn-mnemo').click(); });
 IA.charger(M.oeuvres);
 Casse.installer({ bouge, annoncer, voir, trouve, son: t => C.son(t), gagner: (...a) => C.gagner(...a), majHall: () => rendre(false) });
 document.getElementById('btn-casse').addEventListener('click', () => Casse.lancer());
 Copilote.installer({ M, esc, ico, premiere, salle, annoncer, sansIA: () => P.sansIA });
+/* Bouton « Demander à Mnémo », sur toutes les pages : ouvre le copilote dans une fenêtre
+   (dans le hall et sur la page du copilote, il amène simplement au copilote déjà affiché). */
+const dlg = $('#dlg-mnemo');
+$('#btn-mnemo').addEventListener('click', () => {
+  const ici = main.querySelector('[data-cp]');
+  if (ici) { ici.scrollIntoView({ behavior: bouge() ? 'smooth' : 'auto', block: 'center' }); ici.querySelector('input').focus({ preventScroll: true }); return; }
+  $('#dlg-mnemo-corps').innerHTML = Copilote.bloc(true);
+  dlg.showModal(); dlg.querySelector('input').focus();
+});
+$('#dlg-mnemo-fermer').addEventListener('click', () => dlg.close());
+dlg.addEventListener('close', () => { $('#dlg-mnemo-corps').innerHTML = ''; $('#btn-mnemo').focus(); });
+dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
 C = Casino.installer({ M, esc, ico, trouve, tous, cvar, txt, premiere, vus, voir, annoncer, parler, bouge, salle, nomLieu, main, rendre, troisD, sonsActifs: () => P.sons });
 document.querySelectorAll('[data-i]').forEach(g => g.innerHTML = I[g.dataset.i] || '');
 appliquer();

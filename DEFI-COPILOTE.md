@@ -1,7 +1,7 @@
 # Défi « Copilote responsable » : Mnémo
 
 **Application** : https://inxxs00.github.io/musee-des-reussites/
-Mnémo est présenté sur la page d'accueil, juste sous le titre.
+Mnémo est présenté sur la page d'accueil (bouton « Demander à Mnémo, l'IA du musée » et section sous le titre), et un bouton « Demander à Mnémo » est en bas à droite de chaque page.
 **Documentation « Comment marche notre copilote ? »** : https://inxxs00.github.io/musee-des-reussites/#copilote
 
 ## Le besoin
@@ -14,7 +14,7 @@ Le sujet parle de souvenirs du futur qui s'effacent et se déforment. Mnémo aid
 |---|---|
 | Copilote présenté sur l'accueil | Section « Mnémo, ton copilote de visite » dans le hall, avec trois exemples cliquables. |
 | Incertitudes et limites | Badge « Confiance haute », « Confiance moyenne » ou « Je ne sais pas » sur chaque réponse ; refus explicites ; « Trouvé grâce aux mots… » ; sources affichées. |
-| Pas de clé dans le navigateur | Le moteur local n'a besoin d'aucune clé. L'option d'IA générative passe par `serveur/copilote-worker.js`, où la clé est un secret du serveur, avec filtre d'origine, limite de débit et limite de taille. |
+| Pas de clé dans le navigateur | Le moteur local n'a besoin d'aucune clé. L'option d'IA générative passe par `serveur/copilote-worker.js` (accès au modèle par liaison Cloudflare, aucune clé exposée), avec filtre d'origine, limite de débit et limite de taille. |
 | Mode dégradé | Délai de 8 s et repli automatique sur le moteur local ; option « Mode sans IA » dans « Confort de visite » (recherche simple par mots) ; le reste du musée ne dépend jamais de l'IA. |
 | Clavier et lecteurs d'écran | Formulaire étiqueté, vrais boutons, réponses dans une zone `aria-live`, confiance et verdict écrits en toutes lettres. |
 | Page de documentation | `#copilote` : modèle, données envoyées, appels par usage, limites, sécurité. |
@@ -41,5 +41,5 @@ Le sujet parle de souvenirs du futur qui s'effacent et se déforment. Mnémo aid
   - moteur local (recherche TF-IDF et similarité cosinus de `ia.js`, vérification des dates, confiance) ;
   - appel facultatif au serveur relais ;
   - rendu échappé.
-- `serveur/copilote-worker.js` : Cloudflare Worker qui appelle Mistral Small avec un prompt système qui l'oblige à n'utiliser que les passages fournis. Il fait 1 appel au plus par question, avec 350 jetons au plus.
+- `serveur/copilote-worker.js` et `serveur/wrangler.toml` : Cloudflare Worker qui appelle Llama 3.1 8B (Workers AI, gratuit, sans clé ; Mistral Small en option) avec un prompt système qui l'oblige à n'utiliser que les passages fournis. Il fait 1 appel au plus par question, avec 350 jetons au plus.
 - `copilote-config.js` : l'adresse du serveur relais. Si elle est vide, seul le moteur local tourne.

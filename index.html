@@ -88,7 +88,7 @@
           <legend>Voix</legend>
           <label for="opt-voix" class="lab">Voix</label>
           <select id="opt-voix" class="select-voix"></select>
-          <p class="aide-voix">Les voix marquées ★ sont les plus naturelles. Sur Mac, tu peux en ajouter : Réglages Système › Accessibilité › Contenu énoncé › Voix du système › Gérer les voix › Français.</p>
+          <p class="aide-voix">Siwis est une voix neuronale libre (Piper), enregistrée pour le musée : elle fonctionne sur tous les navigateurs, sans connexion à un service.</p>
           <label for="opt-vitesse" class="lab">Vitesse de lecture <output id="out-vitesse">1</output></label>
           <input type="range" id="opt-vitesse" min="0.6" max="1.4" step="0.1" value="1">
           <button type="button" class="btn" id="btn-test-voix">Tester la voix</button>
@@ -100,6 +100,12 @@
 </header>
 
 <main id="contenu" tabindex="-1"></main>
+
+<button type="button" class="btn-mnemo" id="btn-mnemo" aria-haspopup="dialog"><span class="mnemo-pastille" aria-hidden="true">IA</span>Demander à Mnémo</button>
+<dialog class="dlg-mnemo" id="dlg-mnemo" aria-label="Mnémo, le copilote du musée">
+  <button type="button" class="btn dlg-fermer" id="dlg-mnemo-fermer">Fermer <kbd>Échap</kbd></button>
+  <div id="dlg-mnemo-corps"></div>
+</dialog>
 
 <p class="sr" aria-live="polite" id="annonce"></p>
 
@@ -113,6 +119,7 @@
 
 <script src="icons.js"></script>
 <script src="data.js"></script>
+<script src="voix.js"></script>
 <script src="ia.js"></script>
 <script src="casino.js"></script>
 <script src="casse.js"></script>

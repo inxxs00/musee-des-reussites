@@ -711,3 +711,15 @@ fieldset[disabled] .choix-l{cursor:default}
 .aide-voix{font-size:.8rem;color:var(--muted);margin:0 0 .8rem}
 :root[data-theme=contrast] .cp-corps{background:#000;border:2px solid #fff}
 @media (max-width:720px){.cp-exemples{grid-template-columns:1fr}.cp-form{flex-direction:column}.cp-form .btn{width:100%}}
+
+.btn-mnemo{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:60;display:inline-flex;align-items:center;gap:.55rem;font:inherit;font-weight:700;min-height:52px;padding:.4rem 1.2rem .4rem .45rem;border-radius:999px;border:0;background:var(--ink);color:var(--bg);box-shadow:0 10px 30px rgba(0,0,0,.3);cursor:pointer;transition:transform .25s var(--doux)}
+.btn-mnemo:hover{transform:translateY(-2px)}
+.mnemo-pastille{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;font-size:.85rem;background:linear-gradient(135deg,var(--vif-espace),var(--vif-futur));color:#111}
+:root.plein-ecran .btn-mnemo,:root.casse-en-jeu .btn-mnemo{display:none}
+.dlg-mnemo{width:min(94vw,880px);max-height:90vh;padding:0;border:0;border-radius:var(--r);background:transparent;color:var(--ink);overflow:auto}
+.dlg-mnemo::backdrop{background:rgba(0,0,0,.55);backdrop-filter:blur(4px)}
+.dlg-mnemo .cp{box-shadow:var(--ombre-fort)}
+.dlg-fermer{position:sticky;top:.6rem;float:right;margin:.6rem .6rem 0 0;z-index:2;min-height:40px}
+.dlg-fermer kbd{font:inherit;opacity:.6;margin-left:.3rem}
+@media (max-width:560px){.btn-mnemo{padding-right:.45rem}.btn-mnemo{font-size:0;gap:0}.btn-mnemo .mnemo-pastille{font-size:.85rem}}
+.dlg-mnemo:focus{outline:none}
