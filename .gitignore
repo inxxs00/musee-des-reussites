@@ -1,1 +1,3 @@
 serveur/.wrangler/
+node_modules/
+coverage/

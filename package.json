@@ -1,0 +1,17 @@
+{
+  "name": "musee-des-reussites",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Musée des réussites de l'Humanité, 2006 à 2046 (Nuit de l'Info 2026, équipe Oceans'8)",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@vitest/coverage-v8": "^5.1.2",
+    "jsdom": "^31.0.1",
+    "vitest": "^5.1.2"
+  }
+}
