@@ -666,3 +666,48 @@ fieldset[disabled] .choix-l{cursor:default}
 .casse-debris{transition:none!important}
 .casse-mot{display:inline}
 .casse-fissure.casse-mot{outline:none;text-decoration:underline wavy color-mix(in srgb,currentColor 60%,transparent)}
+
+/* ---------- Mnémo, le copilote (défi Copilote responsable) ---------- */
+.section-copilote{padding-block:0 clamp(2.5rem,6vw,4.5rem)}
+.cp{max-width:860px;margin:0 auto;padding:clamp(1.2rem,3vw,2rem);border-radius:var(--r);background:var(--card);box-shadow:var(--ombre)}
+.cp-entete{display:flex;gap:1rem;align-items:flex-start}
+.cp-logo{width:44px;height:44px;flex:none;padding:8px;border-radius:14px;background:color-mix(in srgb,var(--vif-espace) 22%,transparent);color:var(--espace)}
+.cp-entete h2{font-size:clamp(1.3rem,2.6vw,1.7rem);letter-spacing:-.02em;margin:0 0 .25rem}
+.cp-entete p{margin:0;color:var(--muted)}
+.cp-form{display:flex;gap:.5rem;margin:1.2rem 0 .5rem}
+.cp-form input{flex:1;min-width:0;font:inherit;min-height:50px;padding:0 1.1rem;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.cp-form input:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.cp-aide{font-size:.88rem;color:var(--muted);margin:0 0 .9rem}
+.cp-exemples{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem}
+.cp-ex{font:inherit;font-size:.88rem;text-align:left;line-height:1.35;padding:.65rem .8rem;border-radius:14px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;transition:background .2s}
+.cp-ex:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.cp-ex small{display:block;font-weight:700;font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;margin-bottom:.15rem}
+.cp-fil:not(:empty){margin-top:1.2rem}
+.cp-rep{border-top:1px solid var(--line);padding-top:1rem;margin-top:1rem;animation:entre .4s var(--doux)}
+.cp-rep:first-child{border-top:0;margin-top:0;padding-top:0}
+.cp-q{font-weight:700;margin:0 0 .6rem;padding:.5rem .9rem;border-radius:14px 14px 4px 14px;background:color-mix(in srgb,var(--ink) 7%,transparent);display:table;margin-left:auto;max-width:90%}
+.cp-corps{padding:.9rem 1rem;border-radius:14px 14px 14px 4px;background:color-mix(in srgb,var(--vif-espace) 10%,var(--card));border:1px solid color-mix(in srgb,var(--espace) 25%,transparent)}
+.cp-tete{display:flex;gap:.4rem;flex-wrap:wrap;margin:0 0 .5rem}
+.cp-badge,.cp-verdict{font-size:.8rem;font-weight:700;padding:.15rem .6rem;border-radius:999px;border:1px solid currentColor}
+.cp-haute{color:var(--climat)}.cp-moyenne{color:var(--societe)}.cp-basse,.cp-refus{color:var(--sante)}
+.cp-verdict{color:var(--bg);border:0}
+.cp-v-vrai{background:var(--climat)}.cp-v-faux{background:var(--sante)}.cp-v-presque{background:var(--societe)}
+.cp-limite{margin:0 0 .5rem;padding-left:.7rem;border-left:3px solid var(--sante);font-size:.95rem}
+.cp-texte{margin:0 0 .5rem}
+.cp-pourquoi{font-size:.85rem;color:var(--muted);margin:0 0 .5rem}
+.cp-oeuvres{list-style:none;margin:.4rem 0;padding:0;display:flex;flex-wrap:wrap;gap:.4rem}
+.cp-oeuvres a{display:inline-flex;align-items:center;gap:.5rem;padding:.3rem .8rem .3rem .3rem;border-radius:999px;background:var(--card);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.88rem}
+.cp-oeuvres a:hover{border-color:var(--c,var(--ink))}
+.cp-an{font-weight:700;font-size:.78rem;padding:.1rem .5rem;border-radius:999px;background:var(--c,var(--vif-futur));color:#111}
+.cp-fiction .badge-fiction{position:static;font-size:.7rem}
+.cp-sources{font-size:.88rem;margin:.4rem 0}
+.cp-sources summary{cursor:pointer;font-weight:700}
+.cp-meta{font-size:.78rem;color:var(--muted);margin:.5rem 0 0}
+.cp-doc .cp{margin:1.6rem 0 2.4rem}
+.cp-doc>h2{margin-top:2.2rem}.cp-doc .cp-entete h2{margin-top:0}
+.cp-doc li{margin:.45rem 0}
+.cp-scenarios li{margin:.8rem 0}
+.select-voix{width:100%;font:inherit;min-height:44px;padding:0 .7rem;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);margin:.2rem 0 .4rem}
+.aide-voix{font-size:.8rem;color:var(--muted);margin:0 0 .8rem}
+:root[data-theme=contrast] .cp-corps{background:#000;border:2px solid #fff}
+@media (max-width:720px){.cp-exemples{grid-template-columns:1fr}.cp-form{flex-direction:column}.cp-form .btn{width:100%}}

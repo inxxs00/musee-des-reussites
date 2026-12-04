@@ -18,7 +18,7 @@ const tous = () => [...M.oeuvres].sort((a, b) => a.annee - b.annee);
 const trouve = id => M.oeuvres.find(o => o.id === id) || M.futur.find(o => o.id === id);
 
 /* ---------- Préférences ---------- */
-const DEF = { taille: '1', theme: 'auto', simple: false, espace: false, mouvement: false, vitesse: 1, sons: true };
+const DEF = { taille: '1', theme: 'auto', simple: false, espace: false, mouvement: false, vitesse: 1, sons: true, voix: '', sansIA: false };
 let P = { ...DEF };
 try { P = { ...DEF, ...JSON.parse(localStorage.getItem('musee-prefs') || '{}') }; } catch (e) {}
 const sauver = () => { try { localStorage.setItem('musee-prefs', JSON.stringify(P)); } catch (e) {} };
@@ -37,6 +37,7 @@ function appliquer() {
   $('#opt-espace').checked = P.espace;
   $('#opt-mouvement').checked = P.mouvement;
   $('#opt-sons').checked = P.sons;
+  $('#opt-sansia').checked = P.sansIA;
   $('#opt-vitesse').value = P.vitesse;
   $('#out-vitesse').textContent = '×' + Number(P.vitesse).toFixed(1).replace('.', ',');
 }
@@ -46,9 +47,11 @@ document.querySelectorAll('input[name=theme]').forEach(i => i.addEventListener('
 $('#opt-simple').addEventListener('change', e => { P.simple = e.target.checked; sauver(); appliquer(); rendre(false); annoncer(P.simple ? 'Langage simple activé.' : 'Langage simple désactivé.'); });
 $('#opt-espace').addEventListener('change', e => { P.espace = e.target.checked; sauver(); appliquer(); });
 $('#opt-mouvement').addEventListener('change', e => { P.mouvement = e.target.checked; sauver(); appliquer(); revelations(); });
+$('#opt-sansia').addEventListener('change', e => { P.sansIA = e.target.checked; sauver(); rendre(false); annoncer(P.sansIA ? 'Mode sans IA activé : le copilote devient une recherche simple.' : 'Copilote IA réactivé.'); });
 $('#opt-sons').addEventListener('change', e => { P.sons = e.target.checked; sauver(); if (P.sons && C) C.son('jeton'); });
 $('#opt-vitesse').addEventListener('input', e => { P.vitesse = Number(e.target.value); sauver(); appliquer(); });
-$('#btn-test-voix').addEventListener('click', () => parler('Bonjour, je suis la voix du musée des réussites.'));
+$('#btn-test-voix').addEventListener('click', () => parler('Bonjour, et bienvenue au musée des réussites. Je vais te lire les œuvres, à ton rythme.'));
+$('#opt-voix').addEventListener('change', e => { P.voix = e.target.value; sauver(); chargerVoix(); parler('Voici ma voix. Elle te plaît ?'); });
 
 const btnA = $('#btn-a11y'), pan = $('#panneau-a11y');
 function panneau(ouvrir) {
@@ -61,19 +64,46 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pan.hidde
 
 /* ---------- Voix ---------- */
 const synth = window.speechSynthesis;
-let voixFr = null, enLecture = null;
-function chargerVoix() { if (!synth) return; const v = synth.getVoices(); voixFr = v.find(x => /^fr(-|_)FR/i.test(x.lang)) || v.find(x => /^fr/i.test(x.lang)) || null; }
+let voixFr = null, enLecture = null, voixListe = [];
+/* Les navigateurs proposent souvent d'abord des voix « gadget » très robotiques (Eddy, Grandma, Rocko…).
+   On classe les voix françaises : voix neuronales ou premium d'abord, puis les voix classiques de bonne qualité. */
+function noteVoix(v) {
+  const n = v.name;
+  let s = /^fr(-|_)FR/i.test(v.lang) ? 3 : /^fr/i.test(v.lang) ? 2 : -99;
+  if (/natural|neural|premium|enhanced|amélior|siri/i.test(n)) s += 20;
+  if (/online/i.test(n)) s += 8;
+  if (/google/i.test(n)) s += 6;
+  if (/audrey|aurélie|amélie|thomas|marie|denise|vivienne|eloise|henri|julie|paul|hortense|claude|virginie|daniel|celine|céline|léa/i.test(n)) s += 5;
+  if (/eddy|flo\b|grandma|grandpa|reed|rocko|sandy|shelley|jacques|compact|espeak|bad|bells|zarvox|whisper|bubbles/i.test(n)) s -= 15;
+  if (v.localService === false) s += 1;
+  return s;
+}
+function chargerVoix() {
+  if (!synth) return;
+  voixListe = synth.getVoices().filter(v => /^fr/i.test(v.lang)).sort((a, b) => noteVoix(b) - noteVoix(a));
+  voixFr = voixListe.find(v => v.voiceURI === P.voix) || voixListe[0] || null;
+  const sel = $('#opt-voix'); if (!sel) return;
+  sel.innerHTML = voixListe.length ? voixListe.map(v => `<option value="${esc(v.voiceURI)}" ${v === voixFr ? 'selected' : ''}>${esc(v.name.replace(/\s*\(.*\)$/, ''))}${/premium|enhanced|natural|neural/i.test(v.name) ? ' ★' : ''} · ${esc(v.lang)}</option>`).join('') : '<option>Voix par défaut</option>';
+}
 if (synth) { chargerVoix(); synth.onvoiceschanged = chargerVoix; }
 function stopVoix() { if (synth) synth.cancel(); enLecture = null; majBoutonsVoix(); }
+/* Lecture phrase par phrase : pauses naturelles entre les phrases, et pas de coupure sur les longs textes. */
+function phrases(t) { return (t.replace(/\s+/g, ' ').match(/[^.!?…;:]+[.!?…;:]*\s*/g) || [t]).map(x => x.trim()).filter(Boolean); }
 function parler(texte, fin, cle = 'x') {
   if (!synth) { annoncer("La lecture à voix haute n'est pas disponible dans ce navigateur."); return; }
   synth.cancel();
-  const u = new SpeechSynthesisUtterance(texte);
-  u.lang = 'fr-FR'; u.rate = Number(P.vitesse) || 1; if (voixFr) u.voice = voixFr;
-  u.onend = () => { if (enLecture === cle) { enLecture = null; majBoutonsVoix(); if (fin) fin(); } };
-  u.onerror = () => { enLecture = null; majBoutonsVoix(); };
+  const morceaux = phrases(texte); let i = 0;
   enLecture = cle; majBoutonsVoix();
-  synth.speak(u);
+  const suite = () => {
+    if (enLecture !== cle) return;
+    if (i >= morceaux.length) { enLecture = null; majBoutonsVoix(); if (fin) fin(); return; }
+    const u = new SpeechSynthesisUtterance(morceaux[i++]);
+    u.lang = voixFr ? voixFr.lang : 'fr-FR'; u.rate = (Number(P.vitesse) || 1) * .95; u.pitch = 1; if (voixFr) u.voice = voixFr;
+    u.onend = () => setTimeout(suite, 120);
+    u.onerror = e => { if (e.error !== 'interrupted' && e.error !== 'canceled') { enLecture = null; majBoutonsVoix(); } };
+    synth.speak(u);
+  };
+  setTimeout(suite, 60);
 }
 function majBoutonsVoix() {
   document.querySelectorAll('[data-lire]').forEach(b => {
@@ -126,6 +156,8 @@ function pageHall() {
       <p class="souvenirs"><a href="#futur"><span class="puces" aria-hidden="true">${M.futur.map(o => `<i class="${vus.has(o.id) ? 'ok' : ''}"></i>`).join('')}</span>${sauves} souvenir${sauves > 1 ? 's' : ''} du futur sauvé${sauves > 1 ? 's' : ''} sur ${M.futur.length}<span aria-hidden="true"> ›</span></a></p>
       <dl class="chiffres">${chiffre(M.oeuvres.length, 'œuvres réelles')}${chiffre(nbSources, 'sources officielles')}${chiffre(M.futur.length, 'œuvres imaginées')}${chiffre(M.visite.length, 'étapes de visite guidée')}</dl>
     </div></section>
+
+    <section class="section-copilote" aria-labelledby="cp-titre"><div class="wrap">${Copilote.bloc(false)}</div></section>
 
     <section class="vitrine-salles" aria-labelledby="titre-salles"><div class="wrap">
       <div class="vs-tete revele"><p class="surtitre">Cinq salles et une aile du futur</p><h2 id="titre-salles">Chaque réussite devient un objet en 3D.</h2>
@@ -742,6 +774,7 @@ function rendre(focus = true) {
   else if (h === 'ephemere') p = pageEphemere();
   else if (h === 'quiz') { if (derniere !== 'quiz') Q = { i: 0, score: 0, rep: null }; p = pageQuiz(); }
   else if (h === 'table') p = C.pageTable();
+  else if (h === 'copilote') p = Copilote.pageDoc();
   else if (h === 'casser') { p = pageHall(); nav = 'hall'; }
   if (!p) { p = C.page404(); nav = ''; }
   if (h === 'contenu') { main.focus(); return; }
@@ -784,6 +817,7 @@ window.addEventListener('hashchange', () => rendre(true));
 IA.charger(M.oeuvres);
 Casse.installer({ bouge, annoncer, voir, trouve, son: t => C.son(t), gagner: (...a) => C.gagner(...a), majHall: () => rendre(false) });
 document.getElementById('btn-casse').addEventListener('click', () => Casse.lancer());
+Copilote.installer({ M, esc, ico, premiere, salle, annoncer, sansIA: () => P.sansIA });
 C = Casino.installer({ M, esc, ico, trouve, tous, cvar, txt, premiere, vus, voir, annoncer, parler, bouge, salle, nomLieu, main, rendre, troisD, sonsActifs: () => P.sons });
 document.querySelectorAll('[data-i]').forEach(g => g.innerHTML = I[g.dataset.i] || '');
 appliquer();

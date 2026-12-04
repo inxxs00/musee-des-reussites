@@ -50,3 +50,7 @@ La **Table du Temps** (`#table`) : jetons de mémoire gagnés en visitant, roule
 ## Défi « Casse-site » : Casse-musée
 
 Un casse-briques dont les briques sont la page elle-même (mots, boutons, menu, cartes, modèles 3D). Casser une œuvre libère son souvenir, à rattraper avec la raquette. Bouton marteau dans l'en-tête, ou lien direct `#casser`. Détails : [DEFI-CASSE-SITE.md](DEFI-CASSE-SITE.md).
+
+## Défi « Copilote responsable » : Mnémo
+
+Copilote du musée, présenté dans le hall : il vérifie un souvenir, retrouve une réussite et compose une visite, uniquement à partir des réussites sourcées. Il affiche sa confiance et ses limites, et propose un mode sans IA. Il n'y a aucune clé dans le navigateur. Documentation : page `#copilote` et [DEFI-COPILOTE.md](DEFI-COPILOTE.md).

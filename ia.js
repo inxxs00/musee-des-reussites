@@ -8,7 +8,7 @@
    IA.charger(oeuvres) doit être appelé une fois, avec la liste des œuvres réelles. */
 window.IA = (() => {
   const CLE = 'musee-ia';
-  const VIDES = new Set(('alors aussi autre avant avec avoir bien car cela celle celui cent ces cette chaque comme dans depuis des deux donc dont elle elles entre est et etre eux fait faire fois font ici ils jamais leur leurs mais meme mille moins nous par parmi pas pendant peut plus pour premier premiere pres puis quand que quel quelle qui sans selon ses son sont sous sur tous tout toute toutes tres une vers vous ainsi annee annees apres grand grande grandes jour mois nouveau nouvelle personnes pays partie premiers prix etait avait sera seront peuvent pouvoir ont plusieurs fin debut ans janvier fevrier mars avril juin juillet aout septembre octobre novembre decembre autorise utilise permet devient recoit adopte adoptent cree reste reussite reussites monde ensemble recoivent').split(' '));
+  const VIDES = new Set(('alors aussi autre avant avec avoir bien car cela celle celui cent ces cette chaque comme dans depuis des deux donc dont elle elles entre est et etre eux fait faire fois font ici ils jamais leur leurs mais meme mille moins nous par parmi pas pendant peut plus pour premier premiere pres puis quand que quel quelle qui sans selon ses son sont sous sur tous tout toute toutes tres une vers vous ainsi annee annees apres grand grande grandes jour mois nouveau nouvelle personnes pays partie premiers prix etait avait sera seront peuvent pouvoir ont plusieurs fin debut ans janvier fevrier mars avril juin juillet aout septembre octobre novembre decembre autorise utilise permet devient recoit adopte adoptent cree reste reussite reussites monde ensemble recoivent contre').split(' '));
 
   /* ---------- 1. TF-IDF ---------- */
   const sansAccent = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '');
@@ -16,13 +16,14 @@ window.IA = (() => {
   function mots(t) {
     return sansAccent(t.toLowerCase()).split(/[^a-z0-9]+/).filter(m => m.length > 3 && !VIDES.has(m) && !/^\d+$/.test(m)).map(racine);
   }
-  let oeuvres = [], vecteurs = new Map(), libelles = new Map();
+  let oeuvres = [], vecteurs = new Map(), libelles = new Map(), idf = new Map();
   function charger(liste) {
     oeuvres = liste;
     const docs = liste.map(o => { const ms = mots(`${o.titre} ${o.titre} ${o.texte}`); return { o, ms }; });
     const df = new Map();
     docs.forEach(d => new Set(d.ms).forEach(m => df.set(m, (df.get(m) || 0) + 1)));
     const N = docs.length;
+    df.forEach((n, m) => idf.set(m, Math.log(1 + N / n)));
     docs.forEach(d => {
       const tf = new Map(); d.ms.forEach(m => tf.set(m, (tf.get(m) || 0) + 1));
       const v = new Map(); let n2 = 0;
@@ -127,6 +128,22 @@ window.IA = (() => {
   /* compté seulement quand la donne est jouée */
   const bluffJoue = (bluff, vu) => { if (bluff) E.bluffs.faits++; if (vu) E.bluffs.demasques++; sauver(); };
 
-  return { charger, signal, interets, preferences, probabilites, pourquoi, paire, resultatDuel, croupier, bluffJoue, oublier, ecartCible,
+  /* ---------- Recherche pour le copilote : requête -> œuvres classées par similarité cosinus ---------- */
+  const SYN = { malaria: 'paludisme', planete: 'planete exoplanete', ia: 'intelligence artificielle', robot: 'robot intelligence', rechauffement: 'climat climatique', climatique: 'climat', ocean: 'ocean haute mer', fusee: 'fusee lanceur spatial', vaccins: 'vaccin', handicap: 'handicapees', femmes: 'femme filles', ecole: 'education', adn: 'adn genetique' };
+  function vecteurRequete(texte) {
+    const ms = mots(sansAccent(texte.toLowerCase()).split(/[^a-z0-9]+/).map(m => SYN[m] ? m + ' ' + SYN[m] : m).join(' '));
+    const v = new Map(); let n2 = 0;
+    ms.forEach(m => { const w = idf.get(m); if (w) v.set(m, (v.get(m) || 0) + w); });
+    v.forEach(w => n2 += w * w); const n = Math.sqrt(n2) || 1; v.forEach((w, m) => v.set(m, w / n));
+    return v;
+  }
+  function chercher(texte, k = 5) {
+    const q = vecteurRequete(texte);
+    if (!q.size) return [];
+    return oeuvres.map(o => ({ o, score: cosinus(q, vecteurs.get(o.id)), mots: [...q.keys()].filter(m => vecteurs.get(o.id).has(m)).map(m => libelles.get(m) || m) }))
+      .filter(r => r.score > 0).sort((a, b) => b.score - a.score).slice(0, k);
+  }
+
+  return { charger, chercher, signal, interets, preferences, probabilites, pourquoi, paire, resultatDuel, croupier, bluffJoue, oublier, ecartCible,
     get etat() { return E; } };
 })();
