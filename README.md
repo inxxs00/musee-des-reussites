@@ -1,6 +1,10 @@
 # Musée des réussites de l'Humanité, 2006 à 2046
 
-Projet de la Nuit de l'Info 2026.
+Projet de la Nuit de l'Info 2026, équipe **Oceans'8**.
+
+- **Site** : https://inxxs00.github.io/musee-des-reussites/
+- **Rendu du sujet national** : [RENDU-SUJET-NATIONAL.md](RENDU-SUJET-NATIONAL.md)
+- **Défis** : [Casino (CGI)](GUIDE-JURY.md) · [Casse-site](DEFI-CASSE-SITE.md) · [Copilote responsable](DEFI-COPILOTE.md) · [Decathlon caméléon](DEFI-CAMELEON.md)
 
 Un musée en ligne : un hall avec un plan cliquable, 5 salles (Santé, Climat et nature, Espace, Numérique, Société), une frise de 2006 à 2046, une visite guidée lue à voix haute et une aile du futur où chaque visiteur peut ajouter sa propre réussite imaginée (gardée dans son navigateur), et un quiz de fin de visite.
 
