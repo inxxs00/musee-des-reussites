@@ -3,7 +3,7 @@
 const fs = require('fs'), path = require('path');
 global.window = {};
 const lire = f => eval(fs.readFileSync(path.join(__dirname, '..', f), 'utf8'));
-lire('data.js'); lire('voix.js');
+lire('data.js'); lire('voix.js'); lire('boutique-data.js'); lire('boutique.js');
 const M = window.MUSEE, V = window.Voix;
 const salle = id => M.salles.find(s => s.id === id) || (M.collections || []).find(s => s.id === id);
 const nomLieu = s => (M.salles.some(x => x.id === s.id) ? 'Salle ' : '') + s.nom;
@@ -23,6 +23,8 @@ M.visite.forEach((e, i) => textes.push(`Étape ${i + 1}. ${e.titre}. ${e.texte}`
 const E = M.ephemere;
 textes.push(`Exposition éphémère : ${E.titre}. ${E.intro} ` + E.oeuvres.map(trouve).map(o => `${o.date}. ${o.titre}.`).join(' '));
 M.quiz.forEach((q, i) => textes.push(`Question ${i + 1}. ${q.q} ` + q.choix.map((x, j) => `Réponse ${j + 1} : ${x}.`).join(' ')));
+/* Boutique caméléon : résumé de chaque produit, pour chaque niveau */
+textes.push(...window.Boutique.textesAudio());
 const vues = new Map();
 textes.forEach(t => V.phrases(t).forEach(p => vues.set(V.cle(p), p)));
 process.stdout.write(JSON.stringify([...vues].map(([cle, texte]) => ({ cle, texte })), null, 1));

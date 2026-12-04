@@ -169,7 +169,7 @@ function pageHall() {
       <p class="surtitre">Nuit de l'Info 2026 · 20<sup>e</sup> édition</p>
       <h1 tabindex="-1">Musée des réussites <span>de l'Humanité.</span></h1>
       <p class="hero-sous">Une obscure IA t'a projeté en 2046. Tu en es revenu avec des souvenirs du futur, qui s'effacent déjà. Les voici : vingt ans de progrès réels, de 2006 à 2026, chacun avec sa source. Puis vingt ans de réussites imaginées, jusqu'en 2046.</p>
-      <div class="btns hero-btns"><a class="btn btn-plein" href="#musee-3d">${ico('reseau')}Entrer dans le musée en 3D</a><a class="btn" href="#visite-1">${ico('ondes')}Visite guidée à voix haute</a><button type="button" class="btn" data-ouvre-mnemo>${ico('cible')}Demander à Mnémo, l'IA du musée</button><a class="lien" href="#frise">Voir la frise <span aria-hidden="true">›</span></a></div>
+      <div class="btns hero-btns"><a class="btn btn-plein" href="#musee-3d">${ico('reseau')}Entrer dans le musée en 3D</a><a class="btn" href="#visite-1">${ico('ondes')}Visite guidée à voix haute</a><a class="lien" href="#frise">Voir la frise <span aria-hidden="true">›</span></a></div>
       <p class="souvenirs"><a href="#futur"><span class="puces" aria-hidden="true">${M.futur.map(o => `<i class="${vus.has(o.id) ? 'ok' : ''}"></i>`).join('')}</span>${sauves} souvenir${sauves > 1 ? 's' : ''} du futur sauvé${sauves > 1 ? 's' : ''} sur ${M.futur.length}<span aria-hidden="true"> ›</span></a></p>
       <dl class="chiffres">${chiffre(M.oeuvres.length, 'œuvres réelles')}${chiffre(nbSources, 'sources officielles')}${chiffre(M.futur.length, 'œuvres imaginées')}${chiffre(M.visite.length, 'étapes de visite guidée')}</dl>
     </div></section>
@@ -193,10 +193,11 @@ function pageHall() {
     </div></section>
 
     <section class="section-expos"><div class="wrap">
-      <div class="section-tete revele"><p class="surtitre">Collections et expositions</p><h2>Ce qu'on n'attendait pas.</h2><p>Une collection d'objets insolites, une exposition qui ne dure qu'une nuit, et une salle de jeux pour découvrir le musée autrement.</p></div>
+      <div class="section-tete revele"><p class="surtitre">Collections et expositions</p><h2>Ce qu'on n'attendait pas.</h2><p>Une collection d'objets insolites, une exposition qui ne dure qu'une nuit, une boutique et une salle de jeux pour découvrir le musée autrement.</p></div>
       <div class="expos">
         <a class="expo revele" href="#salle-insolite" style="${cvar('insolite')}">${ico('ruban')}<span class="surtitre">Collection permanente</span><strong>Collection insolite</strong><span>${parSalle('insolite').length} réussites inattendues : ruban adhésif, jeu vidéo, steak de laboratoire, hélicoptère martien.</span></a>
         <a class="expo expo-eph revele" href="#ephemere" style="${cvar('insolite')}">${ico('cible')}<span class="surtitre">Exposition éphémère</span><strong>${esc(M.ephemere.titre)}</strong><span>${M.ephemere.oeuvres.length} réussites nées en décembre, réunies le temps d'une nuit. Ferme au lever du soleil.</span></a>
+        <a class="expo expo-boutique revele" href="#boutique">${ico('sac')}<span class="surtitre">Boutique du musée · avec Decathlon</span><strong>Des réussites à emporter</strong><span>Une fiche produit caméléon : elle ne montre pas une paire de chaussettes comme un vélo gravel, et s'adapte à ton niveau.</span></a>
         <a class="expo expo-table revele" href="#table">${ico('jeton')}<span class="surtitre">Salle de jeux · aucun argent réel</span><strong>La Table du Temps</strong><span>Mise tes jetons de mémoire : une roulette que l'IA pipe selon tes goûts, et Ada, une croupière qui bluffe.</span></a>
       </div>
     </div></section>
@@ -792,8 +793,11 @@ function rendre(focus = true) {
   else if (h === 'quiz') { if (derniere !== 'quiz') Q = { i: 0, score: 0, rep: null }; p = pageQuiz(); }
   else if (h === 'table') p = C.pageTable();
   else if (h === 'copilote') p = Copilote.pageDoc();
+  else if (h === 'boutique') { p = Boutique.pageBoutique(); nav = 'boutique'; }
+  else if (h.startsWith('produit-')) { p = Boutique.pageProduit(h.slice(8)); nav = 'boutique'; }
   else if (h === 'casser') { p = pageHall(); nav = 'hall'; }
   if (!p) { p = C.page404(); nav = ''; }
+  if (p.lire) Object.assign(textesALire, p.lire);
   if (h === 'contenu') { main.focus(); return; }
   main.innerHTML = p.html;
   document.title = p.titre + ' | Musée des réussites';
@@ -828,6 +832,7 @@ function recompenser(h) {
     else if (h === 'visite-' + M.visite.length) C.gagner(5, 'visite guidée terminée', 'visite-fin');
     else if (h === 'frise') C.gagner(2, 'galerie de la frise visitée', 'frise');
     else if (h === 'musee-3d') C.gagner(2, 'entrée dans le musée 3D', 'musee-3d');
+    else if (h.startsWith('produit-') && Boutique.trouve(h.slice(8))) C.gagner(2, 'fiche caméléon découverte', 'boutique-' + h.slice(8));
   }, 1200);
 }
 window.addEventListener('hashchange', () => { if (dlg.open) dlg.close(); rendre(true); });
@@ -835,6 +840,7 @@ main.addEventListener('click', e => { if (e.target.closest('[data-ouvre-mnemo]')
 IA.charger(M.oeuvres);
 Casse.installer({ bouge, annoncer, voir, trouve, son: t => C.son(t), gagner: (...a) => C.gagner(...a), majHall: () => rendre(false) });
 document.getElementById('btn-casse').addEventListener('click', () => Casse.lancer());
+Boutique.installer({ main, rendre, annoncer, boutonLire });
 Copilote.installer({ M, esc, ico, premiere, salle, annoncer, sansIA: () => P.sansIA });
 /* Bouton « Demander à Mnémo », sur toutes les pages : ouvre le copilote dans une fenêtre
    (dans le hall et sur la page du copilote, il amène simplement au copilote déjà affiché). */

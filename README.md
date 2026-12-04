@@ -15,7 +15,7 @@ Les sculptures 3D (three.js) ne sont chargées qu'à la première page qui en mo
 
 - Navigation complète au clavier, lien d'évitement, focus visible.
 - Réglages « Confort de visite » : taille du texte, thème clair, sombre ou contraste fort, langage simple, texte aéré, réduction des animations, vitesse de la voix.
-- Lecture à voix haute avec la synthèse vocale du navigateur (Web Speech API).
+- Lecture à voix haute avec une voix naturelle pré-enregistrée (Piper, voix Siwis), et la synthèse du navigateur en secours.
 - Police Atkinson Hyperlegible (Braille Institute).
 - Aucune information portée par la couleur seule.
 - Contrôle automatique axe-core (WCAG 2.1 AA) : 0 violation détectée sur les pages testées.
@@ -58,3 +58,10 @@ Copilote du musée, présenté dans le hall : il vérifie un souvenir, retrouve 
 ## Voix naturelle
 
 Les textes lus à voix haute sont pré-enregistrés avec **Piper** (synthèse vocale neuronale libre) et la voix française **Siwis**, dans `audio/voix/` (une phrase par fichier). Une phrase non enregistrée est lue par la voix du navigateur. Pour régénérer après une modification des textes : voir `outils/voix.py`.
+
+## Défi Decathlon « Description produit caméléon » : la Boutique du musée
+
+- **En ligne** : https://inxxs00.github.io/musee-des-reussites/#boutique
+- **Code** : https://github.com/inxxs00/musee-des-reussites (fichiers `boutique.js`, `boutique-data.js` et section « Boutique caméléon » de `style.css`).
+- **Explications pour le jury** : [DEFI-CAMELEON.md](DEFI-CAMELEON.md).
+- **Lancer en local** : `python3 -m http.server 8765` dans le dossier, puis http://localhost:8765/#boutique.

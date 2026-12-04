@@ -12,7 +12,7 @@ Le sujet parle de souvenirs du futur qui s'effacent et se déforment. Mnémo aid
 
 | Attendu | Ce qu'on a fait |
 |---|---|
-| Copilote présenté sur l'accueil | Section « Mnémo, ton copilote de visite » dans le hall, avec trois exemples cliquables. |
+| Copilote présenté sur l'accueil | Section « Mnémo, ton copilote de visite » dans le hall, avec trois exemples cliquables, et bouton « Demander à Mnémo » en bas à droite de chaque page. |
 | Incertitudes et limites | Badge « Confiance haute », « Confiance moyenne » ou « Je ne sais pas » sur chaque réponse ; refus explicites ; « Trouvé grâce aux mots… » ; sources affichées. |
 | Pas de clé dans le navigateur | Le moteur local n'a besoin d'aucune clé. L'option d'IA générative passe par `serveur/copilote-worker.js` (accès au modèle par liaison Cloudflare, aucune clé exposée), avec filtre d'origine, limite de débit et limite de taille. |
 | Mode dégradé | Délai de 8 s et repli automatique sur le moteur local ; option « Mode sans IA » dans « Confort de visite » (recherche simple par mots) ; le reste du musée ne dépend jamais de l'IA. |
