@@ -15,7 +15,68 @@ window.MUSEE = {
       intro: "Des droits nouveaux, des objectifs communs et des voix qui comptent." }
   ],
 
+  /* Collections thématiques, en dehors des cinq salles */
+  collections: [
+    { id: "insolite", nom: "Collection insolite", couleur: "insolite", icone: "ruban",
+      intro: "Hasards heureux, savants un peu fous et aventures humaines : des réussites qu'on n'attendait pas." }
+  ],
+
+  /* Exposition éphémère : ouverte une seule nuit de décembre, jusqu'au lever du soleil */
+  ephemere: {
+    titre: "Nées en décembre",
+    fin: "2026-12-04T08:01:00+01:00",
+    intro: "Le temps d'une nuit de décembre, le musée réunit quatre réussites de ses collections nées, elles aussi, en décembre. Un accord pour le climat, un télescope lancé le jour de Noël, une convention pour les droits de chacun, un accord pour la nature.",
+    oeuvres: ["droits-handicap", "accord-paris", "james-webb", "biodiversite"]
+  },
+
   oeuvres: [
+    /* ---------- COLLECTION INSOLITE ---------- */
+    { id: "graphene", salle: "insolite", annee: 2010, date: "5 octobre 2010", icone: "ruban",
+      titre: "Du ruban adhésif au prix Nobel",
+      texte: "Andre Geim et Konstantin Novoselov arrachent de fines couches de graphite avec du simple ruban adhésif. Ils obtiennent le graphène : une seule couche d'atomes de carbone, très fine et très solide. Le 5 octobre 2010, ils reçoivent le prix Nobel de physique. Dix ans plus tôt, Andre Geim avait reçu un Ig Nobel, le prix des recherches qui font d'abord rire puis réfléchir, pour avoir fait léviter une grenouille avec un aimant.",
+      simple: "Deux chercheurs utilisent du ruban adhésif. Ils obtiennent une matière très fine et très solide. Ils gagnent le prix Nobel en 2010. L'un d'eux avait aussi fait voler une grenouille avec un aimant.",
+      sources: [
+        { nom: "Fondation Nobel, prix de physique 2010", url: "https://www.nobelprize.org/prizes/physics/2010/summary/" },
+        { nom: "Improbable Research, lauréats des Ig Nobel", url: "https://improbable.com/ig/winners/" }
+      ] },
+    { id: "foldit", salle: "insolite", annee: 2011, date: "Septembre 2011", icone: "proteine",
+      titre: "Des joueurs de jeu vidéo résolvent une énigme scientifique",
+      texte: "Dans le jeu en ligne Foldit, on plie des protéines comme un puzzle. En 2011, des joueurs trouvent la forme d'une protéine d'un virus de singe proche de celui du sida, que les chercheurs n'arrivaient pas à déterminer. L'article scientifique publié en septembre 2011 cite les équipes de joueurs parmi ses auteurs.",
+      simple: "Des joueurs d'un jeu vidéo résolvent un problème de science. Les chercheurs n'y arrivaient pas. Les joueurs sont cités dans l'article scientifique.",
+      sources: [
+        { nom: "Nature Structural & Molecular Biology, 2011", url: "https://www.nature.com/articles/nsmb.2119" }
+      ] },
+    { id: "steak-cultive", salle: "insolite", annee: 2013, date: "5 août 2013", icone: "burger",
+      titre: "Le premier steak haché cultivé en laboratoire",
+      texte: "Le 5 août 2013 à Londres, des goûteurs mangent le premier steak haché fabriqué à partir de cellules de vache cultivées en laboratoire, sans abattre d'animal. Il a été créé par l'équipe du professeur Mark Post, de l'université de Maastricht. Il a coûté 215 000 livres sterling.",
+      simple: "En 2013, des personnes goûtent un steak fait en laboratoire. On n'a pas tué de vache pour le faire.",
+      sources: [
+        { nom: "BBC News, 5 août 2013", url: "https://www.bbc.com/news/science-environment-23576143" }
+      ] },
+    { id: "pluton", salle: "insolite", annee: 2015, date: "14 juillet 2015", icone: "coeur",
+      titre: "Un cœur sur Pluton",
+      texte: "Partie en janvier 2006, la sonde New Horizons de la NASA passe près de Pluton le 14 juillet 2015, après plus de neuf ans de voyage. C'est la première fois qu'un engin explore Pluton de près. Ses photos révèlent une grande région claire en forme de cœur.",
+      simple: "Une sonde voyage neuf ans jusqu'à Pluton. Elle découvre une grande tache en forme de cœur.",
+      sources: [
+        { nom: "NASA, mission New Horizons", url: "https://science.nasa.gov/mission/new-horizons/" },
+        { nom: "NASA, Pluton", url: "https://science.nasa.gov/dwarf-planets/pluto/" }
+      ] },
+    { id: "tham-luang", salle: "insolite", annee: 2018, date: "10 juillet 2018", icone: "grotte",
+      titre: "Le sauvetage de la grotte de Tham Luang",
+      texte: "Le 23 juin 2018, en Thaïlande, douze jeunes footballeurs et leur entraîneur sont bloqués dans une grotte inondée. Des plongeurs et des volontaires venus de nombreux pays unissent leurs forces. Le 10 juillet, les treize sont sortis vivants. Un plongeur volontaire, Saman Gunan, a perdu la vie pendant l'opération.",
+      simple: "Treize personnes sont bloquées dans une grotte pleine d'eau. Des plongeurs du monde entier les sauvent tous.",
+      sources: [
+        { nom: "BBC News, juillet 2018", url: "https://www.bbc.com/news/world-asia-44791998" }
+      ] },
+    { id: "ingenuity", salle: "insolite", annee: 2021, date: "19 avril 2021", icone: "helico",
+      titre: "Un hélicoptère vole sur Mars",
+      texte: "Le 19 avril 2021, le petit hélicoptère Ingenuity de la NASA décolle sur Mars. C'est le premier vol motorisé et contrôlé sur une autre planète. Prévu pour quelques vols d'essai, il en réalise finalement 72.",
+      simple: "Un petit hélicoptère vole sur Mars en 2021. C'est une première. Il vole 72 fois.",
+      sources: [
+        { nom: "NASA, 19 avril 2021", url: "https://www.nasa.gov/news-release/nasas-ingenuity-mars-helicopter-succeeds-in-historic-first-flight/" },
+        { nom: "NASA, hélicoptère Ingenuity", url: "https://science.nasa.gov/mission/mars-2020-perseverance/ingenuity-mars-helicopter/" }
+      ] },
+
     /* ---------- SANTÉ ---------- */
     { id: "vaccin-hpv", salle: "sante", annee: 2006, date: "8 juin 2006", icone: "seringue",
       titre: "Premier vaccin contre le papillomavirus",
@@ -288,7 +349,7 @@ window.MUSEE = {
 
   visite: [
     { cible: "hall", titre: "Bienvenue au musée",
-      texte: "Bienvenue au musée des réussites de l'Humanité. Nous allons parcourir vingt ans de progrès réels, de 2006 à 2026, puis imaginer les vingt prochaines années. Appuie sur Suivant quand tu es prêt ou prête." },
+      texte: "Bienvenue au musée des réussites de l'Humanité. Tu reviens d'un voyage en 2046, et tes souvenirs du futur s'effacent déjà. Nous allons parcourir vingt ans de progrès réels, de 2006 à 2026, puis imaginer les vingt prochaines années. Appuie sur Suivant quand tu es prêt ou prête." },
     { cible: "oeuvre-arn-messager", titre: "Salle Santé",
       texte: "Dans la salle Santé, arrête-toi devant les vaccins à ARN messager. Créés en moins d'un an pendant la pandémie de Covid-19, ils reposent sur des recherches récompensées par le prix Nobel de médecine 2023." },
     { cible: "oeuvre-accord-paris", titre: "Salle Climat et nature",
@@ -299,6 +360,8 @@ window.MUSEE = {
       texte: "Ici, une intelligence artificielle qui prédit la forme des protéines. Ses créateurs ont reçu le prix Nobel de chimie en 2024." },
     { cible: "oeuvre-droits-handicap", titre: "Salle Société",
       texte: "Cette convention de l'ONU, adoptée en 2006, affirme que chacun doit pouvoir participer. C'est l'idée qui guide ce musée : ouvert à toutes et tous." },
+    { cible: "oeuvre-ingenuity", titre: "Collection insolite",
+      texte: "Petit détour par la collection insolite : du ruban adhésif qui mène au prix Nobel, des joueurs de jeu vidéo qui aident la science, et ce petit hélicoptère qui a volé sur Mars en 2021." },
     { cible: "frise", titre: "La grande frise",
       texte: "La frise relie toutes les œuvres, de 2006 à 2046. À gauche, le réel, avec ses sources. À droite, à partir de 2027, la fiction, marquée par des rayures." },
     { cible: "futur", titre: "L'aile du futur",

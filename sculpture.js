@@ -48,6 +48,13 @@ function geometries(nom) {
   return cacheGeo[nom] = geos;
 }
 
+function construire(nom, couleur) {
+  const mat = new T.MeshStandardMaterial({ color: new T.Color(couleur), roughness: .32, metalness: .14 });
+  const oeuvre = new T.Group(), geos = geometries(nom);
+  geos.forEach(g => { const m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; oeuvre.add(m); });
+  oeuvre.position.y = -1.22 + geos.demiH + .12;
+  return oeuvre;
+}
 function scene(nom, couleur) {
   const s = new T.Scene();
   s.add(new T.HemisphereLight(0xffffff, 0x6f6f6f, .5));
@@ -57,15 +64,9 @@ function scene(nom, couleur) {
   Object.assign(soleil.shadow.camera, { left: -3, right: 3, top: 3, bottom: -3, near: 1, far: 20 });
   soleil.shadow.bias = -.002;
   s.add(soleil);
-  const contre = new T.DirectionalLight(0xffffff, .45); contre.position.set(-4, 2, -3); s.add(contre);
-
-  const mat = new T.MeshStandardMaterial({ color: new T.Color(couleur), roughness: .36, metalness: .12 });
-  const oeuvre = new T.Group();
-  const geos = geometries(nom);
-  geos.forEach(g => { const m = new T.Mesh(g, mat); m.castShadow = true; m.receiveShadow = true; oeuvre.add(m); });
-  oeuvre.position.y = -1.22 + geos.demiH + .12;
+  const contre = new T.DirectionalLight(0xffffff, .55); contre.position.set(-4, 2, -3); s.add(contre);
+  const oeuvre = construire(nom, couleur);
   s.add(oeuvre);
-
   const matSocle = new T.MeshStandardMaterial({ color: new T.Color(cssVar('--socle')), roughness: .8 });
   const socle = new T.Mesh(new T.CylinderGeometry(1.3, 1.42, .46, 64), matSocle);
   socle.position.y = -1.45; socle.receiveShadow = true; s.add(socle);
@@ -107,42 +108,58 @@ function vignettes(racine) {
   });
 }
 
-/* ---------- Scène vivante ---------- */
+/* ---------- Scènes vivantes (une par page, deux au plus) ---------- */
+const vivantes = new Set();
 let vivante = null;
-function demonter() { if (vivante) { vivante.stop = true; vivante.ro.disconnect(); vivante.r.dispose(); vivante = null; } }
-function monter(box, nom) {
-  demonter();
-  if (!ok) return false;
+function arreter(v) { v.stop = true; v.ro.disconnect(); v.r.dispose(); vivantes.delete(v); if (vivante === v) vivante = null; }
+function demonter() { [...vivantes].forEach(arreter); }
+function monter(box, nom, opts = {}) {
+  if (!ok) return null;
   let r;
-  try { r = moteur(box.clientWidth || 400, box.clientHeight || 500); } catch (e) { ok = false; return false; }
-  const { s, oeuvre } = scene(nom, getComputedStyle(box).color);
+  try { r = moteur(box.clientWidth || 400, box.clientHeight || 500); } catch (e) { ok = false; return null; }
+  const sc = scene(nom, getComputedStyle(box).color);
   const cam = camera(1);
   const cv = r.domElement; cv.className = 'scene3d'; cv.setAttribute('aria-hidden', 'true');
   box.appendChild(cv); box.classList.add('en-3d');
-  const v = vivante = { r, stop: false, pause: reduit(), cible: -.5, rx: .08, ro: null };
-  oeuvre.rotation.set(v.rx, v.cible, 0);
+  const v = { r, stop: false, pause: reduit(), cible: -.5, rx: .08, ro: null, defile: 0, pop: 1, oeuvre: sc.oeuvre, oscille: !!opts.oscille, t0: performance.now() };
+  if (v.oscille) v.cible = -.25;
+  vivantes.add(v); if (!vivante) vivante = v;
+  v.oeuvre.rotation.set(v.rx, v.cible, 0);
   const taille = () => { const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return; r.setSize(w, h, false); cam.aspect = w / h; cam.position.z = w / h < .9 ? 8.4 : 7.4; cam.updateProjectionMatrix(); };
   v.ro = new ResizeObserver(taille); v.ro.observe(box); taille();
-  /* glisser pour tourner */
   let glisse = null;
   cv.addEventListener('pointerdown', e => { glisse = { x: e.clientX, y: e.clientY, ry: v.cible, rx: v.rx }; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', e => { if (!glisse) return; v.cible = glisse.ry + (e.clientX - glisse.x) * .012; v.rx = Math.max(-.5, Math.min(.6, glisse.rx + (e.clientY - glisse.y) * .008)); });
   cv.addEventListener('pointerup', () => glisse = null);
   cv.addEventListener('pointercancel', () => glisse = null);
   const boucle = () => {
-    if (v.stop || !document.contains(cv)) { if (vivante === v) demonter(); return; }
-    if (!v.pause && !glisse) v.cible += .006;
-    oeuvre.rotation.y += (v.cible - oeuvre.rotation.y) * .12;
-    oeuvre.rotation.x += (v.rx - oeuvre.rotation.x) * .12;
-    r.render(s, cam);
+    if (v.stop || !document.contains(cv)) { if (!v.stop) arreter(v); return; }
+    if (!v.pause && !glisse && !v.oscille) v.cible += .005;
+    const o = v.oeuvre;
+    const vague = v.oscille && !reduit() && !glisse ? .45 * Math.sin((performance.now() - v.t0) / 1700) : 0;
+    o.rotation.y += (v.cible + v.defile + vague - o.rotation.y) * .08;
+    o.rotation.x += (v.rx - o.rotation.x) * .1;
+    v.pop += (1 - v.pop) * (reduit() ? 1 : .12);
+    o.scale.setScalar(.55 + .45 * v.pop);
+    r.render(sc.s, cam);
     requestAnimationFrame(boucle);
   };
   boucle();
-  return true;
+  /* Contrôle de la scène : changer d'œuvre, suivre le défilement */
+  return {
+    changer(nom2, couleur) {
+      const neuve = construire(nom2, couleur), ancienne = v.oeuvre;
+      neuve.rotation.copy(ancienne.rotation);
+      sc.s.remove(ancienne); sc.s.add(neuve); v.oeuvre = neuve;
+      ancienne.children.forEach(m => m.material.dispose());
+      v.pop = 0; if (!reduit()) v.cible += Math.PI * 2;
+    },
+    defiler(a) { v.defile = reduit() ? 0 : a; }
+  };
 }
 const tourner = a => { if (vivante) vivante.cible += a; };
 const basculer = () => { if (vivante) vivante.pause = !vivante.pause; return vivante ? !vivante.pause : false; };
 const enRotation = () => !!(vivante && !vivante.pause);
 
-window.Sculpture = { get ok() { return ok; }, monter, demonter, vignettes, tourner, basculer, enRotation };
+window.Sculpture = { get ok() { return ok; }, geometries, monter, demonter, vignettes, tourner, basculer, enRotation };
 }

@@ -37,12 +37,19 @@
     <nav aria-label="Navigation principale">
       <ul class="nav">
         <li><a href="#hall" data-nav="hall">Hall</a></li>
+        <li><a href="#musee-3d" data-nav="musee-3d">Musée 3D</a></li>
         <li><a href="#frise" data-nav="frise">Frise</a></li>
-        <li><a href="#visite" data-nav="visite">Visite guidée</a></li>
-        <li><a href="#futur" data-nav="futur">Aile du futur</a></li>
+        <li><a href="#visite" data-nav="visite">Visite</a></li>
+        <li><a href="#salle-insolite" data-nav="insolite">Insolite</a></li>
+        <li><a href="#ephemere" data-nav="ephemere">Éphémère</a></li>
+        <li><a href="#futur" data-nav="futur">Futur</a></li>
+        <li><a href="#boutique" data-nav="boutique">Boutique</a></li>
         <li><a href="#sources" data-nav="sources">Sources</a></li>
+        <li><a href="#table" data-nav="table" class="nav-jetons" id="jetons" aria-label="Jetons de mémoire. Aller à la Table du Temps"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="ic" data-i="jeton"></g></svg><span id="nb-jetons">10</span></a></li>
       </ul>
     </nav>
+    <button class="btn-des" id="btn-casse" type="button" aria-label="Casse-musée : casser la page en casse-briques" title="Casse-musée"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="ic" data-i="marteau"></g></svg></button>
+    <button class="btn-des" id="btn-hasard" type="button" aria-label="Mode hasard : ouvrir une œuvre au hasard" title="Une œuvre au hasard"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="ic" data-i="de"></g></svg></button>
     <button class="btn-a11y" id="btn-a11y" type="button" aria-expanded="false" aria-controls="panneau-a11y">
       <svg viewBox="0 0 48 48" aria-hidden="true"><g class="ic" data-i="accessibilite"></g></svg>
       <span>Confort de visite</span>
@@ -75,9 +82,14 @@
           <label class="bascule"><input type="checkbox" id="opt-simple"><span>Langage simple</span></label>
           <label class="bascule"><input type="checkbox" id="opt-espace"><span>Texte aéré (aide à la dyslexie)</span></label>
           <label class="bascule"><input type="checkbox" id="opt-mouvement"><span>Réduire les animations</span></label>
+          <label class="bascule"><input type="checkbox" id="opt-sansia"><span>Mode sans IA (le copilote devient une recherche simple)</span></label>
+          <label class="bascule"><input type="checkbox" id="opt-sons"><span>Sons de la Table du Temps</span></label>
         </fieldset>
         <fieldset>
           <legend>Voix</legend>
+          <label for="opt-voix" class="lab">Voix</label>
+          <select id="opt-voix" class="select-voix"></select>
+          <p class="aide-voix">Siwis est une voix neuronale libre (Piper), enregistrée pour le musée : elle fonctionne sur tous les navigateurs, sans connexion à un service.</p>
           <label for="opt-vitesse" class="lab">Vitesse de lecture <output id="out-vitesse">1</output></label>
           <input type="range" id="opt-vitesse" min="0.6" max="1.4" step="0.1" value="1">
           <button type="button" class="btn" id="btn-test-voix">Tester la voix</button>
@@ -89,6 +101,12 @@
 </header>
 
 <main id="contenu" tabindex="-1"></main>
+
+<button type="button" class="btn-mnemo" id="btn-mnemo" aria-haspopup="dialog"><span class="mnemo-pastille" aria-hidden="true">IA</span>Demander à Mnémo</button>
+<dialog class="dlg-mnemo" id="dlg-mnemo" aria-label="Mnémo, le copilote du musée">
+  <button type="button" class="btn dlg-fermer" id="dlg-mnemo-fermer">Fermer <kbd>Échap</kbd></button>
+  <div id="dlg-mnemo-corps"></div>
+</dialog>
 
 <p class="sr" aria-live="polite" id="annonce"></p>
 
@@ -102,6 +120,14 @@
 
 <script src="icons.js"></script>
 <script src="data.js"></script>
+<script src="voix.js"></script>
+<script src="ia.js"></script>
+<script src="casino.js"></script>
+<script src="casse.js"></script>
+<script src="copilote-config.js"></script>
+<script src="copilote.js"></script>
+<script src="boutique-data.js"></script>
+<script src="boutique.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
