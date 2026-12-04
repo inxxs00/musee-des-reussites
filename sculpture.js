@@ -161,5 +161,5 @@ const tourner = a => { if (vivante) vivante.cible += a; };
 const basculer = () => { if (vivante) vivante.pause = !vivante.pause; return vivante ? !vivante.pause : false; };
 const enRotation = () => !!(vivante && !vivante.pause);
 
-window.Sculpture = { get ok() { return ok; }, monter, demonter, vignettes, tourner, basculer, enRotation };
+window.Sculpture = { get ok() { return ok; }, geometries, monter, demonter, vignettes, tourner, basculer, enRotation };
 }

@@ -1,0 +1,7 @@
+name = "mnemo"
+main = "copilote-worker.js"
+compatibility_date = "2024-09-23"
+
+# Accès au modèle de langage gratuit de Cloudflare (Workers AI), sans clé
+[ai]
+binding = "AI"

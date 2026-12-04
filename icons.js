@@ -1,6 +1,15 @@
 /* Pictogrammes dessinés pour le musée (licence libre, voir LICENSE).
    Grille 48 x 48, trait = currentColor. */
 window.ICONES = {
+  marteau: '<path d="M27 17L12 32a3.5 3.5 0 0 0 5 5l15-15"/><path d="M22 12l6-5 13 13-5 6-5-5-4 4-4-4 4-4z"/>',
+  sac: '<path d="M10 16h28l-2.5 24h-23Z"/><path d="M18 16v-3a6 6 0 0 1 12 0v3"/>',
+  velo: '<circle cx="12" cy="32" r="8"/><circle cx="36" cy="32" r="8"/><path d="M12 32l7-13h12l5 13M19 19l5 13 7-13M17 15h5M29 13h4"/>',
+  jeton: '<circle cx="24" cy="24" r="17"/><circle cx="24" cy="24" r="10"/><path d="M24 7v5M24 36v5M7 24h5M36 24h5M12 12l3.5 3.5M32.5 32.5L36 36M36 12l-3.5 3.5M15.5 32.5L12 36"/>',
+  de: '<rect x="9" y="9" width="30" height="30" rx="7"/><circle cx="17" cy="17" r="2.2" class="plein"/><circle cx="31" cy="17" r="2.2" class="plein"/><circle cx="24" cy="24" r="2.2" class="plein"/><circle cx="17" cy="31" r="2.2" class="plein"/><circle cx="31" cy="31" r="2.2" class="plein"/>',
+  ruban: '<circle cx="20" cy="22" r="12"/><circle cx="20" cy="22" r="5"/><path d="M30 29l12 6v5L28 33"/>',
+  burger: '<path d="M8 20c0-7 7-11 16-11s16 4 16 11Z"/><path d="M7 26h34"/><path d="M9 31c4 2 6-2 10 0s6-2 10 0 6-2 10 0"/><path d="M9 34h30v2a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4Z"/>',
+  grotte: '<path d="M4 40c3-16 9-30 20-30s17 14 20 30"/><path d="M14 40c1-8 5-15 10-15s9 7 10 15"/><path d="M4 40h40"/><circle cx="24" cy="32" r="2"/>',
+  helico: '<path d="M8 12h32M24 12v6"/><rect x="16" y="18" width="16" height="12" rx="4"/><path d="M18 30l-4 10M30 30l4 10M11 40h8M29 40h8"/>',
   coeur: '<path d="M24 41S7 30.5 7 18.5A8.5 8.5 0 0 1 24 14a8.5 8.5 0 0 1 17 4.5C41 30.5 24 41 24 41Z"/><path d="M12 24h7l3-6 4 11 3-5h7"/>',
   feuille: '<path d="M9 39C9 19 21 9 40 8c0 20-10 31-29 31"/><path d="M9 39 30 18"/><path d="M19 29h9M24 24v-7"/>',
   planete: '<circle cx="24" cy="24" r="11"/><path d="M8 31c-4 4 2 7 14 3s21-12 18-17c-1-2-4-2-7-1"/>',
